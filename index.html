@@ -1,13 +1,25 @@
-<!-- ... existing code ... -->
+```html
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Vidya POS" />
   <title>Vidya Education POS — Book Billing &amp; Speed Post Dispatch</title>
 
-  <!-- Modern Typography: Plus Jakarta Sans, Space Grotesk & JetBrains Mono -->
+  <!-- Inline SVG App Icon & PWA Manifest for Android Chrome "Add to Home screen / Install app" -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='192' height='192' rx='44' fill='%230f172a'/%3E%3Crect x='22' y='22' width='148' height='148' rx='32' fill='url(%23g)'/%3E%3Ctext x='96' y='118' font-family='Arial,sans-serif' font-size='72' font-weight='900' fill='%23ffffff' text-anchor='middle'%3EVE%3C/text%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Vidya%20Education%20POS%22%2C%22short_name%22%3A%22Vidya%20POS%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f0f4f8%22%2C%22theme_color%22%3A%22%230f172a%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%2520viewBox%3D'0%25200%2520192%2520192'%253E%253Crect%2520width%3D'192'%2520height%3D'192'%2520rx%3D'44'%2520fill%3D'%25234f46e5'%2F%253E%253Ctext%2520x%3D'96'%2520y%3D'118'%2520font-family%3D'Arial'%2520font-size%3D'72'%2520font-weight%3D'900'%2520fill%3D'%2523ffffff'%2520text-anchor%3D'middle'%253EVE%253C%2Ftext%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D" />
+
+  <!-- Modern Typography: Space Grotesk, Plus Jakarta Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
 
-  <!-- Inline SVG App Icon & PWA Manifest for Android Chrome "Add to Home Screen" -->
-<!-- ... existing code ... -->
   <style>
     :root {
       --navy: #0f172a;
@@ -15,19 +27,19 @@
       --blue: #4f46e5;
       --blue-soft: #eef2ff;
       --violet: #7c3aed;
+      --teal: #0284c7;
       --green: #059669;
       --green-soft: #ecfdf5;
       --amber: #d97706;
       --amber-soft: #fffbeb;
       --red: #dc2626;
       --red-soft: #fef2f2;
-      --teal: #0284c7;
       --bg: #f0f4f8;
       --surface: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
       --border: #cbd5e1;
-      --border-light: rgba(148, 163, 184, 0.22);
+      --border-light: rgba(148, 163, 184, 0.25);
       --radius: 18px;
       --shadow: 0 4px 20px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.04);
       --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", Arial, sans-serif;
@@ -49,13 +61,364 @@
       line-height: 1.45;
       overflow-x: hidden;
       padding-top: 12px;
-      padding-bottom: 108px; /* Clean clearance for floating bottom dock */
+      padding-bottom: 108px;
     }
 
     button, input, select, textarea { font-family: inherit; }
-    button { cursor: pointer; border: none; background: transparent; transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1); }
+    button { cursor: pointer; border: none; background: transparent; transition: all 0.16s cubic-bezier(0.22, 1, 0.36, 1); }
     button:active { transform: scale(0.96); }
     .hidden { display: none !important; }
+
+    /* Main Container */
+    .container {
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 4px 12px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    main > section:not(.hidden) {
+      animation: fadeSlideUp 0.22s ease;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Typography */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--navy);
+    }
+    .section-sub {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* Buttons */
+    .btn {
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-sm {
+      min-height: 33px;
+      padding: 5px 11px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .btn-block { width: 100%; min-height: 44px; font-size: 13.5px; }
+    .btn-primary { background: linear-gradient(135deg, var(--blue), var(--violet)); color: #fff; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28); }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-green { background: linear-gradient(135deg, #059669, #10b981); color: #fff; box-shadow: 0 4px 12px rgba(5, 150, 105, 0.24); }
+    .btn-amber { background: linear-gradient(135deg, #d97706, #f59e0b); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-soft { background: #e2e8f0; color: var(--navy); }
+    .btn-outline { background: #fff; color: var(--navy); border: 1.5px solid var(--border); }
+
+    /* Form Controls */
+    .input {
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 13px;
+      background: #fff;
+      color: var(--text);
+    }
+    .input:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+    .mono { font-family: var(--font-mono); }
+
+    /* Search Bar with Clear (×) Button */
+    .search-wrap { position: relative; display: flex; align-items: center; width: 100%; }
+    .search-wrap .input { padding-right: 40px; font-weight: 600; }
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: var(--navy);
+      font-size: 14px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Filter Pills */
+    .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: #e2e8f0;
+      color: #334155;
+      min-height: 32px;
+    }
+    .pill.active {
+      background: var(--navy);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.18);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .badge-paid { background: #d1fae5; color: #065f46; }
+    .badge-pending { background: #fef3c7; color: #92400e; }
+    .badge-posted { background: #dbeafe; color: #1e40af; }
+    .badge-parcel { background: #ffedd5; color: #9a3412; }
+    .badge-red { background: #fee2e2; color: #991b1b; }
+
+    /* Dark-Glass KPI Hero Cards (Overview) */
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 900px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+    .kpi-card {
+      background: linear-gradient(145deg, #0f172a, #1e293b);
+      color: #fff;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+    }
+    .kpi-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+      color: #94a3b8;
+    }
+    .kpi-val {
+      font-family: var(--font-display);
+      font-variant-numeric: tabular-nums;
+      font-size: 24px;
+      font-weight: 700;
+      margin-top: 4px;
+      color: #fff;
+    }
+    .kpi-sub { font-size: 11px; color: #cbd5e1; font-weight: 500; margin-top: 3px; }
+
+    .quick-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 900px) { .quick-grid { grid-template-columns: repeat(4, 1fr); } }
+    .quick-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 13px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: var(--shadow);
+    }
+    .quick-card:hover { border-color: var(--blue); transform: translateY(-2px); }
+    .quick-card strong { font-family: var(--font-display); font-size: 13.5px; color: var(--navy); }
+    .quick-card span { font-size: 11px; color: var(--muted); }
+
+    /* Audit List */
+    .audit-list { display: flex; flex-direction: column; gap: 8px; }
+    .audit-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+    }
+
+    /* POS Split Workspace */
+    .pos-grid { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: start; }
+    @media (min-width: 920px) { .pos-grid { grid-template-columns: 1fr 1.08fr; } }
+
+    .student-list {
+      max-height: 62vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .student-item {
+      padding: 11px 13px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .student-item:last-child { border-bottom: none; }
+    .student-item:hover { background: #f8fafc; }
+    .student-item.active { background: var(--blue-soft); border-left: 4px solid var(--blue); }
+
+    .chk-card { padding: 0; overflow: hidden; }
+    .chk-head {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #fff;
+      padding: 14px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .chk-head-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 9px;
+    }
+    .chk-body { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+
+    .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #f1f5f9; padding: 4px; border-radius: 12px; }
+    .seg-btn { min-height: 38px; border-radius: 9px; font-size: 12px; font-weight: 700; color: var(--muted); }
+    .seg-btn.active { background: #fff; color: var(--navy); box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1); }
+
+    .override-box {
+      margin-top: 8px;
+      background: var(--amber-soft);
+      border: 1.5px solid #fcd34d;
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .override-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 7px; }
+    @media (min-width: 520px) { .override-grid { grid-template-columns: repeat(4, 1fr); } }
+    .override-btn {
+      background: #fff;
+      border: 1.5px solid #fde68a;
+      color: #78350f;
+      border-radius: 10px;
+      padding: 7px 6px;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.25;
+      text-align: center;
+    }
+    .override-btn.active { background: var(--amber); border-color: var(--amber); color: #fff; }
+
+    .books-wrap { border: 1px solid var(--border-light); border-radius: 12px; overflow: hidden; }
+    .book-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-light);
+      background: #fff;
+    }
+    .book-row:last-child { border-bottom: none; }
+    .book-row.has-qty { background: #f8fafc; }
+    .qty-box { display: inline-flex; align-items: center; gap: 6px; background: #f1f5f9; padding: 3px; border-radius: 9px; }
+    .qty-btn { width: 28px; height: 28px; border-radius: 7px; background: #fff; color: var(--navy); font-size: 15px; font-weight: 900; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
+    .qty-num { min-width: 20px; text-align: center; font-weight: 800; font-size: 13px; }
+
+    .totals {
+      background: #f8fafc;
+      border: 1.5px solid var(--border-light);
+      border-radius: 12px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .tot-line { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .tot-grand { border-top: 1.5px dashed var(--border); margin-top: 4px; padding-top: 7px; font-family: var(--font-display); font-size: 15.5px; font-weight: 700; color: var(--navy); }
+
+    .pay-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .mode-btn { min-height: 38px; border-radius: 10px; font-size: 12px; font-weight: 700; background: #f1f5f9; color: var(--muted); border: 1.5px solid transparent; }
+    .mode-btn.active { background: var(--blue-soft); color: var(--blue); border-color: var(--blue); }
+
+    .txn-box { margin-top: 8px; background: var(--blue-soft); border: 1.5px solid #c7d2fe; border-radius: 12px; padding: 9px 10px; }
+
+    /* Dispatch Cards */
+    .dispatch-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 820px) { .dispatch-grid { grid-template-columns: repeat(2, 1fr); } }
+    .dcard {
+      background: #fff;
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 13px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .dcard.checked { border-color: var(--blue); background: #f8faff; }
+    .dcard.posted { border-color: #93c5fd; background: #eff6ff; }
+    .dcard-addr {
+      font-size: 12px;
+      color: #334155;
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .chip { background: var(--blue-soft); color: var(--navy); padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 700; display: inline-block; }
+
+    /* Refunds Table */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border-light); border-radius: var(--radius); background: #fff; box-shadow: var(--shadow); }
+    table.data-table { width: 100%; border-collapse: collapse; min-width: 820px; font-size: 12px; }
+    table.data-table th { background: var(--navy); color: #fff; padding: 10px; text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.3px; }
+    table.data-table td { padding: 10px; border-bottom: 1px solid var(--border-light); vertical-align: middle; }
+
+    /* Sync Grid */
+    .sync-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 900px) { .sync-grid { grid-template-columns: repeat(3, 1fr); } }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .empty { padding: 28px 14px; text-align: center; color: var(--muted); font-size: 12.5px; }
 
     /* Floating Glassmorphism Bottom Command Dock */
     .bottom-dock {
@@ -63,56 +426,53 @@
       bottom: 12px;
       left: 50%;
       transform: translateX(-50%);
-      width: calc(100% - 18px);
-      max-width: 660px;
+      width: calc(100% - 16px);
+      max-width: 720px;
       z-index: 60;
-      background: rgba(15, 23, 42, 0.88);
+      background: rgba(15, 23, 42, 0.9);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(129, 140, 248, 0.32);
+      border: 1px solid rgba(129, 140, 248, 0.34);
       border-radius: 22px;
       padding: 6px 8px;
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
       box-shadow:
         0 18px 40px rgba(15, 23, 42, 0.38),
         0 0 0 1px rgba(255, 255, 255, 0.06) inset,
-        0 0 24px rgba(79, 70, 229, 0.18);
+        0 0 24px rgba(79, 70, 229, 0.2);
     }
 
     .dock-brand {
       display: flex;
       align-items: center;
       gap: 6px;
-      padding: 4px 7px 4px 4px;
+      padding: 2px 7px 2px 3px;
       border-right: 1px solid rgba(148, 163, 184, 0.22);
-      margin-right: 2px;
       flex-shrink: 0;
     }
-
     .dock-logo {
-      width: 30px;
-      height: 30px;
+      width: 32px;
+      height: 32px;
       border-radius: 10px;
-      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      background: linear-gradient(135deg, var(--blue), var(--violet));
       display: flex;
       align-items: center;
       justify-content: center;
       font-family: var(--font-display);
       font-size: 12px;
       font-weight: 700;
-      color: #ffffff;
+      color: #fff;
       position: relative;
       box-shadow: 0 4px 12px rgba(79, 70, 229, 0.45);
     }
-
     .sync-dot {
       position: absolute;
       bottom: -2px;
       right: -2px;
-      width: 9px;
-      height: 9px;
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
       background: #94a3b8;
       border: 2px solid #0f172a;
@@ -121,18 +481,18 @@
     .sync-dot.err { background: #ef4444; box-shadow: 0 0 6px #ef4444; }
 
     .dock-sync-btn {
-      width: 28px;
-      height: 28px;
+      width: 29px;
+      height: 29px;
       border-radius: 9px;
-      background: rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.12);
       color: #e2e8f0;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: center;
     }
-    .dock-sync-btn:hover { background: rgba(255, 255, 255, 0.2); }
+    .dock-sync-btn:hover { background: rgba(255, 255, 255, 0.22); }
 
     .dock-tabs {
       flex: 1;
@@ -140,7 +500,6 @@
       grid-template-columns: repeat(5, 1fr);
       gap: 3px;
     }
-
     .nav-btn {
       display: flex;
       flex-direction: column;
@@ -151,18 +510,17 @@
       font-size: 9.5px;
       font-weight: 700;
       position: relative;
-      padding: 6px 2px;
+      padding: 5px 2px;
       border-radius: 13px;
       min-height: 46px;
     }
     .nav-btn .nav-icon { font-size: 15px; line-height: 1; }
     .nav-btn:hover { color: #e2e8f0; background: rgba(255, 255, 255, 0.06); }
     .nav-btn.active {
-      color: #ffffff;
+      color: #fff;
       background: linear-gradient(135deg, var(--blue), var(--violet));
       box-shadow: 0 4px 14px rgba(79, 70, 229, 0.45);
     }
-
     .nav-badge {
       position: absolute;
       top: 2px;
@@ -181,198 +539,80 @@
     .nav-badge.blue { background: var(--teal); }
 
     @media (min-width: 640px) {
-      .nav-btn { font-size: 11px; flex-direction: row; gap: 5px; min-height: 40px; padding: 6px 10px; }
+      .nav-btn { flex-direction: row; gap: 5px; font-size: 11px; min-height: 40px; padding: 6px 10px; }
       .nav-badge { position: static; margin-left: 2px; }
-      .bottom-dock { max-width: 720px; padding: 7px 10px; }
     }
 
-    /* Main Container */
-    .container {
-      max-width: 1340px;
-      margin: 0 auto;
-      padding: 4px 12px 16px;
+    /* Modals */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 80;
       display: flex;
-      flex-direction: column;
-      gap: 12px;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      overflow-y: auto;
     }
-
-    /* Smooth Section Fade-In */
-    main > section:not(.hidden) {
-      animation: fadeSlideUp 0.24s ease;
+    .modal-card {
+      background: #fff;
+      border-radius: 18px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.34);
     }
-    @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Cards & Controls */
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border-light);
-      border-radius: var(--radius);
-      padding: 14px;
-      box-shadow: var(--shadow);
-    }
-    .section-head {
+    .modal-head {
+      padding: 13px 15px;
+      border-bottom: 1px solid var(--border-light);
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 2px;
+      position: sticky;
+      top: 0;
+      background: #fff;
+      z-index: 2;
     }
-    .section-title {
-      font-family: var(--font-display);
-      font-size: 17px;
-      font-weight: 700;
-      letter-spacing: -0.015em;
-      color: var(--navy);
-    }
-    .section-sub { font-size: 12px; color: var(--muted); font-weight: 500; }
-
-    .btn {
-      min-height: 40px; padding: 8px 14px; border-radius: 12px;
-      font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    }
-    .btn-sm { min-height: 33px; padding: 5px 11px; font-size: 11.5px; border-radius: 10px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
-    .btn-block { width: 100%; min-height: 45px; font-size: 13.5px; }
-    .btn-primary {
-      background: linear-gradient(135deg, var(--blue), var(--violet));
-      color: #fff;
-      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
-    }
-    .btn-navy { background: var(--navy); color: #fff; }
-    .btn-green { background: linear-gradient(135deg, #059669, #10b981); color: #fff; box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25); }
-    .btn-amber { background: linear-gradient(135deg, #d97706, #f59e0b); color: #fff; }
-    .btn-red { background: var(--red); color: #fff; }
-    .btn-soft { background: #e2e8f0; color: var(--navy); }
-    .btn-outline { background: #fff; color: var(--navy); border: 1.5px solid var(--border); }
-
-    .input {
-      width: 100%; min-height: 42px; padding: 8px 12px;
-      border: 1.5px solid var(--border); border-radius: 12px;
-      font-size: 13px; background: #fff; color: var(--text);
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
-    .input:focus {
-      outline: none;
-      border-color: var(--blue);
-      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    .modal-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .code-pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px;
+      border-radius: 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      overflow-x: auto;
+      max-height: 360px;
+      white-space: pre;
     }
 
-    /* Search Bar with Clear Button */
-    .search-wrap { position: relative; display: flex; align-items: center; width: 100%; }
-    .search-wrap .input { padding-right: 38px; font-weight: 600; }
-    .search-clear {
-      position: absolute; right: 8px; width: 26px; height: 26px;
-      border-radius: 50%; background: #e2e8f0; color: var(--navy);
-      font-size: 13px; font-weight: 900; display: flex; align-items: center; justify-content: center;
-    }
-
-    /* Filter Pills */
-    .pills { display: flex; flex-wrap: wrap; gap: 6px; }
-    .pill {
-      padding: 6px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
-      background: #e2e8f0; color: #334155; min-height: 32px;
-    }
-    .pill.active {
-      background: var(--navy);
-      color: #fff;
-      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.18);
-    }
-
-    /* Badges */
-    .badge {
-      display: inline-block; padding: 2px 8px; border-radius: 999px;
-      font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.3px;
-    }
-    .badge-paid { background: #d1fae5; color: #065f46; }
-    .badge-pending { background: #fef3c7; color: #92400e; }
-    .badge-posted { background: #dbeafe; color: #1e40af; }
-    .badge-parcel { background: #ffedd5; color: #9a3412; }
-    .badge-red { background: #fee2e2; color: #991b1b; }
-
-    /* Stylish Dark Glass KPI Hero Cards on Overview */
-    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    @media (min-width: 900px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
-    .kpi-card {
-      background: linear-gradient(145deg, #0f172a, #1e293b);
-      color: #ffffff;
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      border-radius: var(--radius);
-      padding: 14px;
-      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
-    }
-    .kpi-label {
-      font-size: 10.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      color: #94a3b8;
-    }
-    .kpi-val {
-      font-family: var(--font-display);
-      font-variant-numeric: tabular-nums;
-      font-size: 23px;
-      font-weight: 700;
-      margin-top: 4px;
-      color: #ffffff;
-    }
-    .kpi-sub { font-size: 11px; color: #cbd5e1; font-weight: 500; margin-top: 2px; }
-
-    .quick-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    @media (min-width: 900px) { .quick-grid { grid-template-columns: repeat(4, 1fr); } }
-    .quick-card {
-      background: var(--surface); border: 1.5px solid var(--border-light); border-radius: var(--radius);
-      padding: 13px; text-align: left; display: flex; flex-direction: column; gap: 4px; box-shadow: var(--shadow);
-    }
-    .quick-card:hover { border-color: var(--blue); transform: translateY(-2px); }
-    .quick-card strong { font-family: var(--font-display); font-size: 13.5px; color: var(--navy); }
-    .quick-card span { font-size: 11px; color: var(--muted); }
-
-    /* POS Split Layout */
-<!-- ... existing code ... -->
-    .chk-head {
-      background: linear-gradient(135deg, #0f172a, #1e293b);
-      color: #fff;
-      border-radius: 16px 16px 0 0;
-      padding: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-    }
-    .chk-head-btn {
-      background: rgba(255, 255, 255, 0.14);
-      color: #fff;
-      font-size: 11.5px;
-      font-weight: 700;
-      padding: 6px 11px;
-      border-radius: 9px;
-    }
-    .chk-body { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
-<!-- ... existing code ... -->
-    .totals { background: #f8fafc; border: 1.5px solid var(--border-light); border-radius: 12px; padding: 11px 13px; display: flex; flex-direction: column; gap: 5px; }
-    .tot-line { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
-    .tot-grand { border-top: 1.5px dashed var(--border); margin-top: 4px; padding-top: 7px; font-family: var(--font-display); font-size: 15.5px; font-weight: 700; color: var(--navy); }
-<!-- ... existing code ... -->
     /* Toast */
     .toast {
-      position: fixed; bottom: 88px; left: 50%; transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.94); color: #fff; padding: 10px 18px; border-radius: 999px;
-      font-size: 12.5px; font-weight: 700; z-index: 90; max-width: 92vw; text-align: center;
+      position: fixed;
+      bottom: 88px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.94);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      z-index: 95;
+      max-width: 92vw;
+      text-align: center;
       border: 1px solid rgba(129, 140, 248, 0.35);
       box-shadow: 0 12px 28px rgba(15, 23, 42, 0.38);
     }
-
-    .empty { padding: 26px 14px; text-align: center; color: var(--muted); font-size: 12.5px; }
-    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
     /* Print Isolation */
     #printArea { display: none; }
     @media print {
       body { background: #fff !important; background-image: none !important; padding: 0 !important; }
-      #appShell, .modal-bg, .toast, .bottom-dock { display: none !important; }
+      #appShell, .bottom-dock, .modal-bg, .toast { display: none !important; }
       #printArea { display: block !important; }
     }
   </style>
@@ -381,18 +621,38 @@
   <div id="appShell">
     <main class="container">
       <!-- ==================== SECTION 1: OVERVIEW ==================== -->
-<!-- ... existing code ... -->
+      <section id="sec-overview" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="section-head">
+          <div>
+            <h1 class="section-title">Vidya Education POS — Overview</h1>
+            <p class="section-sub" id="overviewSyncSubtitle">Live billing, dispatch &amp; multi-parcel refund snapshot</p>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn-sm btn-outline" data-action="open-col-check">Column Check</button>
+            <button type="button" class="btn-sm btn-primary" data-action="open-manual">+ Walk-in</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Total Students</div>
+            <div id="kpiTotal" class="kpi-val">0</div>
+            <div id="kpiTotalSub" class="kpi-sub">7/7 books ready</div>
+          </div>
           <div class="kpi-card">
             <div class="kpi-label">Pending Payment</div>
             <div id="kpiPending" class="kpi-val" style="color:#fbbf24;">0</div>
+            <div class="kpi-sub">Awaiting counter payment</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-label">Payment Done</div>
             <div id="kpiPaid" class="kpi-val" style="color:#34d399;">0</div>
+            <div id="kpiPaidSub" class="kpi-sub">Ready: 0 · Posted: 0</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-label">Total Collected</div>
             <div id="kpiCollected" class="kpi-val" style="color:#818cf8;">₹0</div>
+            <div class="kpi-sub">Books + Delivery revenue</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-label">Delivery Collected</div>
@@ -405,47 +665,1661 @@
             <div id="kpiRefundSub" class="kpi-sub">Net Del: ₹0</div>
           </div>
         </div>
-<!-- ... existing code ... -->
+
+        <div class="quick-grid">
+          <button type="button" class="quick-card" data-action="switch-view" data-view="pos">
+            <strong>🧾 Counter POS</strong>
+            <span>Bill students, adjust 7-book quantities &amp; mark Paid.</span>
+          </button>
+          <button type="button" class="quick-card" data-action="switch-view" data-view="dispatch">
+            <strong>📦 Speed Post Dispatch</strong>
+            <span>Print A4 2×2 labels &amp; 5-col Post Office Sign Sheet.</span>
+          </button>
+          <button type="button" class="quick-card" data-action="switch-view" data-view="refunds">
+            <strong>💸 Delivery &amp; Refunds</strong>
+            <span>Search refunds (5–9 bks &gt;₹200, 10+ bks &gt;₹400).</span>
+          </button>
+          <button type="button" class="quick-card" data-action="switch-view" data-view="sync">
+            <strong>⚙️ Sheet Sync &amp; Backup</strong>
+            <span>Connect Apps Script, Sheet URL or CSV export.</span>
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="section-head" style="margin-bottom:10px;">
+            <div>
+              <h2 style="font-family:var(--font-display);font-size:15px;font-weight:700;">Today's Payments / Recently Paid Audit Log</h2>
+              <p class="section-sub">Newest payments appear first so you never lose track of a student.</p>
+            </div>
+          </div>
+          <div id="recentPaidList" class="audit-list"></div>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION 2: COUNTER POS ==================== -->
+      <section id="sec-pos" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="section-head">
+          <div>
+            <h1 class="section-title">Counter POS &amp; Billing</h1>
+            <p class="section-sub">Search student, verify books, capture UTR &amp; mark Payment Done.</p>
+          </div>
+          <button type="button" class="btn-sm btn-primary" data-action="open-manual">+ Walk-in Order</button>
+        </div>
+
+        <div class="pos-grid">
+          <!-- Left: Search + Student List -->
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="card" style="display:flex;flex-direction:column;gap:9px;">
+              <div class="search-wrap">
+                <input id="posSearch" type="text" class="input" placeholder="Search Student Name, Father's Name or Mobile..." />
+                <button id="posSearchClear" type="button" class="search-clear hidden" data-action="clear-pos-search">×</button>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;">
+                <div class="pills" id="posFilterPills">
+                  <button type="button" class="pill active" data-action="set-pos-filter" data-filter="all">All (<span id="posCntAll">0</span>)</button>
+                  <button type="button" class="pill" data-action="set-pos-filter" data-filter="pending">Pending (<span id="posCntPending">0</span>)</button>
+                  <button type="button" class="pill" data-action="set-pos-filter" data-filter="paid">Paid (<span id="posCntPaid">0</span>)</button>
+                </div>
+                <span id="posVisibleTxt" style="font-size:11.5px;font-weight:700;color:var(--muted);">0 shown</span>
+              </div>
+            </div>
+
+            <div id="posStudentList" class="student-list"></div>
+          </div>
+
+          <!-- Right: Checkout Desk -->
+          <div>
+            <div id="posPlaceholder" class="card empty">
+              <strong style="font-size:15px;color:var(--navy);">Select a Student</strong>
+              <p style="margin-top:4px;">Tap any student from the list to calculate their bill and mark Payment Done.</p>
+            </div>
+
+            <div id="posCheckoutCard" class="card chk-card hidden">
+              <div class="chk-head">
+                <div>
+                  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:7px;">
+                    <h2 id="chkName" style="font-family:var(--font-display);font-size:17px;">Student Name</h2>
+                    <span id="chkBadge" class="badge badge-pending">PENDING</span>
+                  </div>
+                  <p style="font-size:12px;color:#cbd5e1;margin-top:2px;">Father: <strong id="chkFather" style="color:#fff;">—</strong></p>
+                  <p style="font-size:12px;color:#cbd5e1;">Mobile: <strong id="chkMobile" class="mono" style="color:#fff;">—</strong></p>
+                </div>
                 <button type="button" class="chk-head-btn" data-action="print-receipt">Receipt</button>
               </div>
-<!-- ... existing code ... -->
-    <!-- Floating Glassmorphism Bottom Command Dock -->
-    <nav class="bottom-dock" aria-label="Bottom Command Dock">
-      <div class="dock-brand" title="Vidya Education POS — Sync Status">
-        <div class="dock-logo">
-          VE
-          <span id="syncDot" class="sync-dot"></span>
-        </div>
-        <button type="button" class="dock-sync-btn" title="Sync Google Sheet" data-action="refresh-live">↻</button>
-      </div>
-      <div class="dock-tabs">
-        <button type="button" class="nav-btn" data-nav="overview" data-action="switch-view" data-view="overview">
-          <span class="nav-icon">📊</span><span>Overview</span>
-        </button>
-        <button type="button" class="nav-btn active" data-nav="pos" data-action="switch-view" data-view="pos">
-          <span class="nav-icon">🧾</span><span>POS</span>
-          <span id="navBadgePending" class="nav-badge amber">0</span>
-        </button>
-        <button type="button" class="nav-btn" data-nav="dispatch" data-action="switch-view" data-view="dispatch">
-          <span class="nav-icon">📦</span><span>Dispatch</span>
-          <span id="navBadgeReady" class="nav-badge blue">0</span>
-        </button>
-        <button type="button" class="nav-btn" data-nav="refunds" data-action="switch-view" data-view="refunds">
-          <span class="nav-icon">💸</span><span>Refunds</span>
-          <span id="navBadgeRefund" class="nav-badge">0</span>
-        </button>
-        <button type="button" class="nav-btn" data-nav="sync" data-action="switch-view" data-view="sync">
-          <span class="nav-icon">⚙️</span><span>Sync</span>
-        </button>
-      </div>
-    </nav>
 
-    <!-- Modals -->
-<!-- ... existing code ... -->
+              <div class="chk-body">
+                <!-- Delivery Toggle + Override -->
+                <div>
+                  <div style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;margin-bottom:5px;">Delivery Option</div>
+                  <div class="seg">
+                    <button id="btnPickup" type="button" class="seg-btn active" data-action="set-delivery" data-mode="pickup">Counter Pickup (₹0)</button>
+                    <button id="btnDelivery" type="button" class="seg-btn" data-action="set-delivery" data-mode="delivery">Home Delivery</button>
+                  </div>
+
+                  <div id="delOverrideBox" class="override-box hidden">
+                    <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;color:#92400e;">
+                      <span id="delOverrideTitle">5+ Books Delivery Rate Paid</span>
+                      <span id="delOverrideParcel">1 Parcel</span>
+                    </div>
+                    <div class="override-grid">
+                      <button id="ovrBtn200" type="button" class="override-btn" data-action="set-del-preset" data-preset="flat_200">₹200<br /><small>1 Parcel</small></button>
+                      <button id="ovrBtn400" type="button" class="override-btn" data-action="set-del-preset" data-preset="flat_400">₹400<br /><small>2 Parcels</small></button>
+                      <button id="ovrBtnOld" type="button" class="override-btn" data-action="set-del-preset" data-preset="old_50"><span id="ovrOldAmt">₹250</span><br /><small>Old ₹50/bk</small></button>
+                      <input id="ovrCustomInput" type="number" min="0" step="10" class="input mono" style="min-height:38px;padding:4px 7px;font-size:12px;font-weight:800;" placeholder="Custom ₹" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 7 Books -->
+                <div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;margin-bottom:5px;">
+                    <span>Ordered Books &amp; Quantity</span>
+                    <span id="chkBookCount" style="color:var(--blue);">0 Books</span>
+                  </div>
+                  <div id="chkBooksList" class="books-wrap"></div>
+                </div>
+
+                <!-- Totals -->
+                <div class="totals">
+                  <div class="tot-line"><span>Books Total (<span id="chkSumQty">0</span>)</span><strong id="chkSubtotal" style="color:var(--navy);">₹0</strong></div>
+                  <div class="tot-line"><span>Delivery <small id="chkDelRule" style="color:var(--blue);"></small></span><strong id="chkDelFee" style="color:var(--navy);">₹0</strong></div>
+                  <div class="tot-line tot-grand"><span>GRAND TOTAL</span><span id="chkGrandTotal" style="color:var(--blue);">₹0</span></div>
+                </div>
+
+                <!-- Payment Mode + UTR -->
+                <div>
+                  <div style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;margin-bottom:5px;">Payment Mode</div>
+                  <div class="pay-modes" id="payModesGrid">
+                    <button type="button" class="mode-btn active" data-action="set-paymode" data-mode="Cash">Cash</button>
+                    <button type="button" class="mode-btn" data-action="set-paymode" data-mode="UPI / QR">UPI / QR</button>
+                    <button type="button" class="mode-btn" data-action="set-paymode" data-mode="Online">Online</button>
+                  </div>
+
+                  <div id="txnBox" class="txn-box hidden">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+                      <label for="txnInput" style="font-size:11px;font-weight:800;color:var(--navy);">Transaction ID / UTR Number</label>
+                      <button type="button" class="btn-sm btn-primary" style="min-height:26px;padding:2px 8px;font-size:10.5px;" data-action="paste-txn">Paste ID</button>
+                    </div>
+                    <input id="txnInput" type="text" class="input mono" placeholder="Enter 12-digit UTR / Ref ID..." />
+                  </div>
+                </div>
+
+                <!-- Actions -->
+                <div style="display:flex;flex-direction:column;gap:8px;">
+                  <button id="btnMarkPaid" type="button" class="btn btn-block btn-green" data-action="mark-paid">Collect ₹0 &amp; Mark Payment Done</button>
+                  <button id="btnUndoPaid" type="button" class="btn btn-block btn-soft hidden" style="color:var(--red);" data-action="undo-paid">Undo Payment (Revert to Pending)</button>
+                  <div class="two-col">
+                    <button type="button" class="btn btn-outline" style="color:var(--green);border-color:#a7f3d0;background:#ecfdf5;" data-action="copy-whatsapp-bill">Copy WhatsApp Bill</button>
+                    <button type="button" class="btn btn-soft" data-action="print-receipt">Print Receipt</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION 3: DISPATCH ==================== -->
+      <section id="sec-dispatch" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="section-head">
+          <div>
+            <h1 class="section-title">Speed Post Dispatch</h1>
+            <p class="section-sub">A4 Speed Post labels &amp; 5-column Post Office Sign Sheet with Stamp box.</p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button id="btnUndoLastBatch" type="button" class="btn-sm btn-amber hidden" data-action="undo-last-batch">Undo Last Batch (0)</button>
+            <button type="button" class="btn-sm btn-primary" data-action="select-all-ready">Select All Ready</button>
+            <button type="button" class="btn-sm btn-soft" data-action="clear-dispatch-sel">Clear</button>
+          </div>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <div id="dupAlertBox" class="hidden" style="background:var(--red-soft);border:1.5px solid #fca5a5;color:#991b1b;padding:8px 11px;border-radius:10px;font-size:12px;font-weight:700;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+            <span id="dupAlertTxt">Duplicate alert: already posted student(s) selected.</span>
+            <button type="button" class="btn-sm btn-navy" data-action="uncheck-posted">Uncheck Posted</button>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+            <div class="search-wrap" style="max-width:320px;">
+              <input id="dispatchSearch" type="text" class="input" placeholder="Search Name, Mobile, PIN, Tracking..." />
+              <button id="dispatchSearchClear" type="button" class="search-clear hidden" data-action="clear-dispatch-search">×</button>
+            </div>
+            <div class="pills" id="dispatchFilterPills">
+              <button type="button" class="pill active" data-action="set-dispatch-filter" data-dfilter="ready">Ready to Post (<span id="dCntReady">0</span>)</button>
+              <button type="button" class="pill" data-action="set-dispatch-filter" data-dfilter="posted">Already Posted (<span id="dCntPosted">0</span>)</button>
+              <button type="button" class="pill" data-action="set-dispatch-filter" data-dfilter="all_paid">All Paid (<span id="dCntAll">0</span>)</button>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--border-light);padding-top:10px;">
+            <div style="display:flex;align-items:center;gap:6px;background:var(--blue-soft);border:1.5px solid #c7d2fe;border-radius:11px;padding:4px 8px;">
+              <label for="customerIdInput" style="font-size:11px;font-weight:800;color:var(--navy);white-space:nowrap;">Customer ID:</label>
+              <input id="customerIdInput" type="text" class="input mono" style="min-height:32px;width:130px;padding:3px 7px;font-size:12px;font-weight:800;" placeholder="e.g. 1234567890" />
+              <button type="button" class="btn-sm btn-primary" data-action="save-customer-id">Save</button>
+            </div>
+            <select id="printLayoutSelect" class="input" style="width:auto;min-height:38px;font-weight:700;">
+              <option value="4" selected>4 Slips / A4 (2×2 Grid)</option>
+              <option value="2">2 Slips / A4 (1×2 Stack)</option>
+              <option value="6">6 Slips / A4 (2×3 Grid)</option>
+            </select>
+            <button id="btnPrintLabels" type="button" class="btn-sm btn-green" data-action="print-labels">Print Labels (0)</button>
+            <button type="button" class="btn-sm btn-navy" data-action="print-po-sheet">Print PO Sign Sheet</button>
+          </div>
+        </div>
+
+        <div id="dispatchGrid" class="dispatch-grid"></div>
+      </section>
+
+      <!-- ==================== SECTION 4: REFUNDS ==================== -->
+      <section id="sec-refunds" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="section-head">
+          <div>
+            <h1 class="section-title">Delivery &amp; Excess Refunds</h1>
+            <p class="section-sub">Strict rule: 5–9 books &gt;₹200 (1 Parcel) · 10+ books &gt;₹400 (2 Parcels).</p>
+          </div>
+          <button type="button" class="btn-sm btn-navy" data-action="print-refund-report">Print A4 Refund Summary</button>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Delivery Collected</div>
+            <div id="refCollected" class="kpi-val" style="color:#38bdf8;">₹0</div>
+            <div id="refBreakdown" class="kpi-sub">1-bk: ₹0 · 2–4: ₹0 · 5–9: ₹0 · 10+/Old: ₹0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Total Refund Due</div>
+            <div id="refTotalDue" class="kpi-val" style="color:#fb7185;">₹0</div>
+            <div id="refCountSub" class="kpi-sub">0 overpaid orders</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Net Delivery Revenue</div>
+            <div id="refNetDel" class="kpi-val" style="color:#34d399;">₹0</div>
+            <div id="refDoneSub" class="kpi-sub">₹0 refunded so far</div>
+          </div>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <!-- Dedicated Refund Search Bar with Clear (×) button -->
+          <div class="search-wrap">
+            <input id="refundSearch" type="text" class="input" placeholder="Search refunds by Name, Father's Name, Mobile, or Refund UTR..." />
+            <button id="refundSearchClear" type="button" class="search-clear hidden" data-action="clear-refund-search">×</button>
+          </div>
+          <div class="pills" id="refundFilterPills">
+            <button type="button" class="pill active" data-action="set-refund-filter" data-rfilter="due">Refund Due (<span id="rCntDue">0</span>)</button>
+            <button type="button" class="pill" data-action="set-refund-filter" data-rfilter="pending">Pending Refunds (<span id="rCntPending">0</span>)</button>
+            <button type="button" class="pill" data-action="set-refund-filter" data-rfilter="refunded">Refunded (<span id="rCntDone">0</span>)</button>
+            <button type="button" class="pill" data-action="set-refund-filter" data-rfilter="all_del">All Paid Deliveries (<span id="rCntAllDel">0</span>)</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Student &amp; Father</th>
+                <th>Mobile</th>
+                <th style="text-align:center;">Books &amp; Parcels</th>
+                <th style="text-align:right;">Paid</th>
+                <th style="text-align:right;">Applicable</th>
+                <th style="text-align:right;">Refund Due</th>
+                <th>Status &amp; Refund UTR</th>
+                <th style="text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="refundTbody"></tbody>
+          </table>
+          <div id="refundEmpty" class="empty hidden">No matching records in this refund filter.</div>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION 5: SYNC & SETTINGS ==================== -->
+      <section id="sec-sync" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="section-head">
+          <div>
+            <h1 class="section-title">Sheet Sync &amp; Settings</h1>
+            <p class="section-sub">Connect Google Sheets, configure Sender (FROM) address, or export JSON backup.</p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button type="button" class="btn-sm btn-outline" data-action="open-col-check">Column Check</button>
+            <button type="button" class="btn-sm btn-primary" data-action="open-modal" data-target="codeGsModal">Copy Code.gs</button>
+            <button type="button" class="btn-sm btn-amber" data-action="load-sample">Load Sample</button>
+          </div>
+        </div>
+
+        <div id="diagBox" class="card hidden" style="background:var(--red-soft);border-color:#fca5a5;color:#991b1b;font-size:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+          <div><strong id="diagTitle">Sync Error:</strong> <span id="diagMsg"></span></div>
+          <button type="button" class="btn-sm btn-soft" data-action="hide-diag">×</button>
+        </div>
+
+        <div class="sync-grid">
+          <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;border-color:#a7f3d0;">
+            <div>
+              <span class="badge badge-paid">Method A · 2-Way Sync</span>
+              <h3 style="font-family:var(--font-display);font-size:15px;margin-top:6px;">Apps Script URL (/exec)</h3>
+              <p class="section-sub" style="margin:4px 0 8px;">Syncs Payment Done, UTR, Dispatch Status &amp; Tracking ID straight back to Google Sheets.</p>
+              <input id="appsScriptUrlInput" type="text" class="input" placeholder="https://script.google.com/macros/s/.../exec" />
+            </div>
+            <button type="button" class="btn btn-block btn-green" data-action="connect-apps-script">Connect Apps Script</button>
+          </div>
+
+          <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;border-color:#c7d2fe;">
+            <div>
+              <span class="badge badge-posted">Method B · Read-Only</span>
+              <h3 style="font-family:var(--font-display);font-size:15px;margin-top:6px;">Google Sheet Link</h3>
+              <p class="section-sub" style="margin:4px 0 8px;">Paste any /edit or /pubhtml link shared as "Anyone with the link".</p>
+              <input id="sheetLinkInput" type="text" class="input" placeholder="https://docs.google.com/spreadsheets/d/..." />
+            </div>
+            <button type="button" class="btn btn-block btn-primary" data-action="connect-sheet-link">Load From Sheet Link</button>
+          </div>
+
+          <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+            <div>
+              <span class="badge">Method C · Offline</span>
+              <h3 style="font-family:var(--font-display);font-size:15px;margin-top:6px;">Paste TSV / CSV Rows</h3>
+              <textarea id="pasteCsvInput" rows="3" class="input" placeholder="Copy rows from Google Sheet and paste here..."></textarea>
+            </div>
+            <div class="two-col">
+              <button type="button" class="btn btn-navy" data-action="load-paste-csv">Load Pasted</button>
+              <label class="btn btn-outline" style="cursor:pointer;">
+                Upload CSV
+                <input id="csvFileInput" type="file" accept=".csv,.tsv,.txt" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <h3 style="font-family:var(--font-display);font-size:15px;">Sender (FROM) Details on Speed Post Labels &amp; Receipts</h3>
+          <div class="sync-grid">
+            <input id="senderNameInput" type="text" class="input" placeholder="Vidya Education by Rahul Sir" />
+            <input id="senderAddrInput" type="text" class="input" placeholder="Patna, Bihar" />
+            <input id="senderMobileInput" type="text" class="input mono" placeholder="9835000000" />
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button type="button" class="btn-sm btn-primary" data-action="save-sender">Save Sender Details</button>
+            <button type="button" class="btn-sm btn-outline" data-action="export-json">Export JSON Backup</button>
+            <label class="btn-sm btn-outline" style="cursor:pointer;">
+              Import JSON Backup
+              <input id="jsonFileInput" type="file" accept=".json" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Floating Glassmorphism Bottom Command Dock -->
+  <nav class="bottom-dock" aria-label="Bottom Navigation Dock">
+    <div class="dock-brand" title="Vidya Education POS">
+      <div class="dock-logo">
+        VE
+        <span id="syncDot" class="sync-dot"></span>
+      </div>
+      <button type="button" class="dock-sync-btn" title="Refresh Google Sheet" data-action="refresh-live">↻</button>
+    </div>
+    <div class="dock-tabs">
+      <button type="button" class="nav-btn" data-nav="overview" data-action="switch-view" data-view="overview">
+        <span class="nav-icon">📊</span><span>Overview</span>
+      </button>
+      <button type="button" class="nav-btn active" data-nav="pos" data-action="switch-view" data-view="pos">
+        <span class="nav-icon">🧾</span><span>POS</span>
+        <span id="navBadgePending" class="nav-badge amber">0</span>
+      </button>
+      <button type="button" class="nav-btn" data-nav="dispatch" data-action="switch-view" data-view="dispatch">
+        <span class="nav-icon">📦</span><span>Dispatch</span>
+        <span id="navBadgeReady" class="nav-badge blue">0</span>
+      </button>
+      <button type="button" class="nav-btn" data-nav="refunds" data-action="switch-view" data-view="refunds">
+        <span class="nav-icon">💸</span><span>Refunds</span>
+        <span id="navBadgeRefund" class="nav-badge">0</span>
+      </button>
+      <button type="button" class="nav-btn" data-nav="sync" data-action="switch-view" data-view="sync">
+        <span class="nav-icon">⚙️</span><span>Sync</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modals -->
+  <div id="postConfirmModal" class="modal-bg hidden">
+    <div class="modal-card" style="max-width:440px;">
+      <div class="modal-head">
+        <h3>Confirm Speed Post Dispatch</h3>
+        <button type="button" class="btn-sm btn-soft" data-action="close-modal" data-target="postConfirmModal">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="postConfirmTxt" style="font-size:13.5px;">Mark these printed students as <strong>POSTED</strong>?</p>
+        <div class="two-col">
+          <button type="button" class="btn btn-soft" data-action="close-modal" data-target="postConfirmModal">Keep Ready</button>
+          <button type="button" class="btn btn-green" data-action="confirm-post-batch">Yes, Mark POSTED</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="editAddrModal" class="modal-bg hidden">
+    <div class="modal-card" style="max-width:500px;">
+      <div class="modal-head">
+        <h3>Edit Shipping Address</h3>
+        <button type="button" class="btn-sm btn-soft" data-action="close-modal" data-target="editAddrModal">×</button>
+      </div>
+      <form id="editAddrForm" class="modal-body">
+        <input id="editAddrId" type="hidden" />
+        <input id="editAddrVillage" class="input" placeholder="Village / Mohalla / Street" />
+        <div class="two-col">
+          <input id="editAddrPo" class="input" placeholder="Post Office (PO)" />
+          <input id="editAddrPs" class="input" placeholder="Police Station (PS)" />
+        </div>
+        <div class="two-col">
+          <input id="editAddrDistrict" class="input" placeholder="District" />
+          <input id="editAddrPin" class="input mono" maxlength="6" placeholder="PIN Code" />
+        </div>
+        <div class="two-col">
+          <button type="button" class="btn btn-soft" data-action="close-modal" data-target="editAddrModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Address</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="colCheckModal" class="modal-bg hidden">
+    <div class="modal-card" style="max-width:540px;">
+      <div class="modal-head">
+        <h3>Column Mapping Check (7 Books)</h3>
+        <button type="button" class="btn-sm btn-soft" data-action="close-modal" data-target="colCheckModal">×</button>
+      </div>
+      <div id="colCheckBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="codeGsModal" class="modal-bg hidden">
+    <div class="modal-card" style="max-width:740px;">
+      <div class="modal-head">
+        <h3>Google Apps Script (Code.gs)</h3>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn-sm btn-green" data-action="copy-codegs">Copy</button>
+          <button type="button" class="btn-sm btn-soft" data-action="close-modal" data-target="codeGsModal">×</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <pre id="codeGsPre" class="code-pre"></pre>
+      </div>
+    </div>
+  </div>
+
+  <div id="walkInModal" class="modal-bg hidden">
+    <div class="modal-card" style="max-width:520px;">
+      <div class="modal-head">
+        <h3>+ Walk-in Student Order</h3>
+        <button type="button" class="btn-sm btn-soft" data-action="close-modal" data-target="walkInModal">×</button>
+      </div>
+      <form id="walkInForm" class="modal-body">
+        <div class="two-col">
+          <input id="walkName" class="input" required placeholder="Student Name *" />
+          <input id="walkFather" class="input" placeholder="Father's Name" />
+        </div>
+        <div class="two-col">
+          <input id="walkMobile" class="input mono" required placeholder="Mobile *" />
+          <input id="walkPin" class="input mono" maxlength="6" placeholder="PIN Code" />
+        </div>
+        <input id="walkAddr" class="input" placeholder="Full Address (Village, PO, PS, District)" />
+        <div id="walkBooksWrap" class="books-wrap"></div>
+        <div class="two-col">
+          <button type="button" class="btn btn-soft" data-action="close-modal" data-target="walkInModal">Cancel</button>
+          <button type="submit" class="btn btn-green">Create Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Dedicated Print Container -->
+  <div id="printArea"></div>
+
+  <!-- Toast Banner -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- ALL JAVASCRIPT STRICTLY INSIDE THIS SINGLE SCRIPT BLOCK -->
+  <script>
+    (function () {
+      'use strict';
+
+      // 1. Exact 7-Book Catalog
+      var BOOKS = [
+        { id: 'ncert_history_practice', title: 'NCERT HISTORY अभ्यास प्रश्न', price: 170, keywords: ['ncert history', 'अभ्यास प्रश्न', 'ncert'] },
+        { id: 'modern_history', title: 'आधुनिक भारत का इतिहास', price: 170, keywords: ['आधुनिक भारत', 'modern history', 'इतिहास'] },
+        { id: 'geography', title: 'भारत और बिहार का भूगोल', price: 120, keywords: ['भूगोल', 'geography'] },
+        { id: 'polity', title: 'भारतीय राजव्यवस्था', price: 130, keywords: ['राजव्यवस्था', 'polity'] },
+        { id: 'physics', title: 'भौतिकी / Physics', price: 120, keywords: ['भौतिकी', 'physics'] },
+        { id: 'chemistry', title: 'रसायन विज्ञान / Chemistry', price: 150, keywords: ['रसायन', 'chemistry'] },
+        { id: 'biology', title: 'जीवविज्ञान / Biology', price: 120, keywords: ['जीवविज्ञान', 'biology'] }
+      ];
+
+      // 2. Storage Keys
+      var K_ORDERS = 've_pos_final_v6';
+      var K_SOURCE = 've_pos_final_v6_source';
+      var K_SENDER = 've_pos_final_v6_sender';
+      var K_CUST_ID = 've_common_customer_id';
+      var K_LAST_BATCH = 've_pos_final_v6_last_post_batch';
+
+      // 3. State
+      var orders = [];
+      var selectedId = null;
+      var activeView = 'pos';
+      var posFilter = 'all';
+      var dispatchFilter = 'ready';
+      var refundFilter = 'due';
+      var dispatchSel = {};
+      var pendingPostIds = [];
+      var lastPostedBatch = [];
+      var colMap = null;
+      var source = { type: 'none', url: '' };
+      var customerId = '';
+      var sender = { name: 'Vidya Education by Rahul Sir', address: 'Patna, Bihar', mobile: '9835000000' };
+
+      var CODE_GS = [
+        'function doGet(e) {',
+        '  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];',
+        '  var data = sheet.getDataRange().getValues();',
+        '  var headers = data.length ? data[0] : [];',
+        '  var rows = [];',
+        '  for (var i = 1; i < data.length; i++) {',
+        '    if (data[i].join("").trim() === "") continue;',
+        '    rows.push({ rowNumber: i + 1, values: data[i] });',
+        '  }',
+        '  var out = JSON.stringify({ status: "success", headers: headers, rows: rows });',
+        '  var cb = e && e.parameter && e.parameter.callback;',
+        '  if (cb) return ContentService.createTextOutput(cb + "(" + out + ");").setMimeType(ContentService.MimeType.JAVASCRIPT);',
+        '  return ContentService.createTextOutput(out).setMimeType(ContentService.MimeType.JSON);',
+        '}',
+        'function doPost(e) {',
+        '  var p = JSON.parse(e.postData.contents);',
+        '  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];',
+        '  var r = parseInt(p.rowNumber, 10);',
+        '  if (!r || r < 2) return ContentService.createTextOutput(JSON.stringify({ status: "error" })).setMimeType(ContentService.MimeType.JSON);',
+        '  var headers = sheet.getRange(1, 1, 1, Math.max(sheet.getLastColumn(), 1)).getValues()[0];',
+        '  var need = ["Payment Status", "Total Paid (₹)", "Payment Mode", "Transaction ID", "Delivery Type", "Paid At", "Dispatch Status", "Dispatched At", "Tracking ID"];',
+        '  var map = {};',
+        '  need.forEach(function(n) {',
+        '    var idx = headers.findIndex(function(h) { return String(h).trim().toLowerCase() === n.toLowerCase(); });',
+        '    if (idx === -1) { idx = sheet.getLastColumn(); sheet.getRange(1, idx + 1).setValue(n).setFontWeight("bold"); }',
+        '    map[n] = idx + 1;',
+        '  });',
+        '  if (p.paymentStatus !== undefined) {',
+        '    sheet.getRange(r, map["Payment Status"]).setValue(p.paymentStatus);',
+        '    sheet.getRange(r, map["Total Paid (₹)"]).setValue(p.totalPaid || "");',
+        '    sheet.getRange(r, map["Payment Mode"]).setValue(p.paymentMode || "");',
+        '    sheet.getRange(r, map["Transaction ID"]).setNumberFormat("@").setValue(p.transactionId || "");',
+        '    sheet.getRange(r, map["Delivery Type"]).setValue(p.deliveryType || "");',
+        '    sheet.getRange(r, map["Paid At"]).setValue(p.paidAt || "");',
+        '  }',
+        '  if (p.dispatchStatus !== undefined) {',
+        '    sheet.getRange(r, map["Dispatch Status"]).setValue(p.dispatchStatus);',
+        '    sheet.getRange(r, map["Dispatched At"]).setValue(p.dispatchedAt || "");',
+        '    sheet.getRange(r, map["Tracking ID"]).setNumberFormat("@").setValue(p.trackingId || "");',
+        '  }',
+        '  var rowRange = sheet.getRange(r, 1, 1, sheet.getLastColumn());',
+        '  if (p.dispatchStatus === "POSTED") rowRange.setBackground("#dbeafe");',
+        '  else if (p.paymentStatus === "PAYMENT DONE") rowRange.setBackground("#dcfce7");',
+        '  return ContentService.createTextOutput(JSON.stringify({ status: "success", rowNumber: r })).setMimeType(ContentService.MimeType.JSON);',
+        '}'
+      ].join('\n');
+
+      // 4. Utility Helpers
+      function esc(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+      function sGet(k, fb) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (e) { return fb; } }
+      function sSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+      function saveOrders() { sSet(K_ORDERS, orders); }
+
       function setSyncStatus(st, txt) {
         var dot = document.getElementById('syncDot');
         if (dot) dot.className = 'sync-dot' + (st === 'ok' ? ' ok' : (st === 'err' ? ' err' : ''));
         var brand = document.querySelector('.dock-brand');
         if (brand) brand.title = 'Vidya Education POS — ' + txt;
+        var sub = document.getElementById('overviewSyncSubtitle');
+        if (sub && txt) sub.textContent = txt;
       }
-<!-- ... existing code ... -->
+
+      var toastTimer = null;
+      function toast(msg) {
+        var el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.add('hidden'); }, 2600);
+      }
+
+      function copyText(txt, okMsg) {
+        var ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); toast(okMsg); } catch (e) { toast('Copy failed.'); }
+        document.body.removeChild(ta);
+      }
+
+      // 5. Strict Pricing & Refund Calculation
+      function calcOrder(o) {
+        var sub = 0, qtySum = 0, items = [];
+        BOOKS.forEach(function (b) {
+          var q = Math.max(0, parseInt((o.books && o.books[b.id]) || 0, 10) || 0);
+          if (q > 0) {
+            sub += q * b.price;
+            qtySum += q;
+            items.push({ id: b.id, title: b.title, price: b.price, qty: q, line: q * b.price });
+          }
+        });
+
+        var isDel = o.deliveryMode === 'delivery';
+        var parcels = (!isDel || qtySum <= 0) ? 0 : (qtySum >= 10 ? 2 : 1);
+        var applicable = 0;
+        if (isDel && qtySum > 0) {
+          if (qtySum === 1) applicable = 60;
+          else if (qtySum <= 4) applicable = qtySum * 50;
+          else if (qtySum >= 10) applicable = 400; // 10+ books = 2 parcels
+          else applicable = 200; // 5-9 books = 1 parcel
+        }
+
+        var delPaid = 0, rule = 'Pickup ₹0';
+        if (isDel && qtySum > 0) {
+          if (qtySum === 1) { delPaid = 60; rule = '1 bk · ₹60'; }
+          else if (qtySum <= 4) { delPaid = qtySum * 50; rule = qtySum + '×₹50'; }
+          else {
+            var p = o.deliveryPreset || (qtySum >= 10 ? 'flat_400' : 'flat_200');
+            if (p === 'old_50') { delPaid = qtySum * 50; rule = 'Old ' + qtySum + '×₹50'; }
+            else if (p === 'custom') { delPaid = Math.max(0, parseInt(o.customDeliveryFee, 10) || 0); rule = 'Custom'; }
+            else if (p === 'flat_400') { delPaid = 400; rule = '2 Parcels'; }
+            else { delPaid = 200; rule = '1 Parcel'; }
+          }
+        }
+
+        // Strict refund rule: ONLY paid Home Delivery orders with >4 books
+        var refundDue = 0;
+        if (o.paymentStatus === 'PAYMENT DONE' && isDel && qtySum > 4) {
+          refundDue = Math.max(0, delPaid - applicable);
+        }
+
+        return {
+          items: items,
+          qtySum: qtySum,
+          parcels: parcels,
+          sub: sub,
+          applicable: applicable,
+          delPaid: delPaid,
+          rule: rule,
+          grand: sub + delPaid,
+          refundDue: refundDue
+        };
+      }
+
+      // 6. Column Mapping & CSV Parser
+      function mapColumns(headers) {
+        var m = { name: -1, father: -1, mobile: -1, addr: -1, po: -1, ps: -1, dist: -1, pin: -1, del: -1, payStatus: -1, totalPaid: -1, payMode: -1, txn: -1, dispStatus: -1, dispAt: -1, track: -1, books: {} };
+        var used = {};
+        var low = headers.map(function (h) { return String(h || '').trim().toLowerCase(); });
+
+        BOOKS.forEach(function (b) {
+          for (var i = 0; i < low.length; i++) {
+            if (used[i]) continue;
+            if (b.keywords.some(function (kw) { return low[i].indexOf(kw) !== -1; })) {
+              m.books[b.id] = i;
+              used[i] = true;
+              break;
+            }
+          }
+        });
+
+        for (var c = 0; c < low.length; c++) {
+          if (used[c]) continue;
+          var h = low[c];
+          if (m.father === -1 && (h.indexOf('father') !== -1 || h.indexOf('पिता') !== -1)) m.father = c;
+          else if (m.name === -1 && (h.indexOf('student name') !== -1 || h === 'name' || h.indexOf('नाम') !== -1)) m.name = c;
+          else if (m.mobile === -1 && (h.indexOf('mobile') !== -1 || h.indexOf('phone') !== -1 || h.indexOf('whatsapp') !== -1)) m.mobile = c;
+          else if (m.pin === -1 && (h.indexOf('pin') !== -1 || h.indexOf('पिन') !== -1)) m.pin = c;
+          else if (m.dist === -1 && (h.indexOf('district') !== -1 || h.indexOf('जिला') !== -1)) m.dist = c;
+          else if (m.po === -1 && (h.indexOf('post office') !== -1 || h === 'po')) m.po = c;
+          else if (m.ps === -1 && (h.indexOf('police station') !== -1 || h === 'ps')) m.ps = c;
+          else if (m.addr === -1 && (h.indexOf('address') !== -1 || h.indexOf('village') !== -1 || h.indexOf('पता') !== -1)) m.addr = c;
+          else if (m.del === -1 && (h.indexOf('delivery') !== -1 || h.indexOf('pickup') !== -1)) m.del = c;
+          else if (m.payStatus === -1 && h.indexOf('payment status') !== -1) m.payStatus = c;
+          else if (m.totalPaid === -1 && h.indexOf('total paid') !== -1) m.totalPaid = c;
+          else if (m.payMode === -1 && h.indexOf('payment mode') !== -1) m.payMode = c;
+          else if (m.txn === -1 && (h.indexOf('transaction') !== -1 || h.indexOf('utr') !== -1)) m.txn = c;
+          else if (m.dispStatus === -1 && h.indexOf('dispatch status') !== -1) m.dispStatus = c;
+          else if (m.dispAt === -1 && h.indexOf('dispatched at') !== -1) m.dispAt = c;
+          else if (m.track === -1 && h.indexOf('tracking') !== -1) m.track = c;
+        }
+        colMap = m;
+        return m;
+      }
+
+      function parseQty(v) {
+        var s = String(v || '').trim().toLowerCase();
+        if (!s || s === '0' || s === 'no' || s === '-') return 0;
+        var match = s.match(/(\d+)/);
+        if (match) { var n = parseInt(match[1], 10); return n > 0 && n < 100 ? n : 1; }
+        return 1;
+      }
+
+      function parseCSV(raw) {
+        var text = String(raw || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
+        if (!text) return null;
+        var delim = text.split('\n')[0].indexOf('\t') !== -1 ? '\t' : ',';
+        var rows = [], cur = [], val = '', inQ = false;
+        for (var i = 0; i < text.length; i++) {
+          var ch = text[i], nx = text[i + 1];
+          if (inQ) {
+            if (ch === '"' && nx === '"') { val += '"'; i++; }
+            else if (ch === '"') inQ = false;
+            else val += ch;
+          } else {
+            if (ch === '"') inQ = true;
+            else if (ch === delim) { cur.push(val); val = ''; }
+            else if (ch === '\n') { cur.push(val); rows.push(cur); cur = []; val = ''; }
+            else val += ch;
+          }
+        }
+        cur.push(val);
+        rows.push(cur);
+        if (rows.length < 2) return null;
+        return {
+          headers: rows[0],
+          rows: rows.slice(1).filter(function (r) { return r.join('').trim() !== ''; }).map(function (r, idx) { return { rowNumber: idx + 2, values: r }; })
+        };
+      }
+
+      function ingestTable(headers, rowObjs) {
+        var m = mapColumns(headers);
+        var prevByKey = {};
+        orders.forEach(function (o) {
+          prevByKey[o.rowNumber ? 'r_' + o.rowNumber : (o.mobile + '_' + o.name).toLowerCase()] = o;
+        });
+
+        orders = rowObjs.map(function (ro, idx) {
+          var v = ro.values || [];
+          var rn = ro.rowNumber || (idx + 2);
+          var name = m.name !== -1 ? String(v[m.name] || '').trim() : '';
+          var mob = m.mobile !== -1 ? String(v[m.mobile] || '').replace(/[^\d+]/g, '').trim() : '';
+          if (!name && !mob) return null;
+
+          var books = {};
+          BOOKS.forEach(function (b) { books[b.id] = m.books[b.id] !== undefined ? parseQty(v[m.books[b.id]]) : 0; });
+
+          var pin = m.pin !== -1 ? String(v[m.pin] || '').replace(/\D/g, '').slice(0, 6) : '';
+          var delRaw = m.del !== -1 ? String(v[m.del] || '').toLowerCase() : '';
+          var delMode = (delRaw.indexOf('home') !== -1 || delRaw.indexOf('post') !== -1 || pin.length === 6) ? 'delivery' : 'pickup';
+
+          var payRaw = m.payStatus !== -1 ? String(v[m.payStatus] || '').trim().toUpperCase() : '';
+          var dispRaw = m.dispStatus !== -1 ? String(v[m.dispStatus] || '').trim().toUpperCase() : '';
+          var prev = prevByKey['r_' + rn] || prevByKey[(mob + '_' + name).toLowerCase()];
+
+          var isPaid = payRaw === 'PAYMENT DONE' || payRaw === 'PAID' || (prev && prev.paymentStatus === 'PAYMENT DONE');
+          var isPosted = dispRaw === 'POSTED' || dispRaw === 'DISPATCHED' || (prev && prev.dispatchStatus === 'POSTED');
+
+          return {
+            id: prev ? prev.id : ('ord_' + rn + '_' + Math.random().toString(36).slice(2, 6)),
+            rowNumber: rn,
+            name: name || ('Student #' + rn),
+            father: m.father !== -1 ? String(v[m.father] || '').trim() : '',
+            mobile: mob,
+            address: m.addr !== -1 ? String(v[m.addr] || '').trim() : '',
+            po: m.po !== -1 ? String(v[m.po] || '').trim() : '',
+            ps: m.ps !== -1 ? String(v[m.ps] || '').trim() : '',
+            district: m.dist !== -1 ? String(v[m.dist] || '').trim() : '',
+            pin: pin,
+            books: books,
+            deliveryMode: prev ? prev.deliveryMode : delMode,
+            deliveryPreset: prev ? prev.deliveryPreset : null,
+            customDeliveryFee: prev ? prev.customDeliveryFee : 200,
+            paymentStatus: isPaid ? 'PAYMENT DONE' : 'PENDING',
+            paymentMode: (m.payMode !== -1 && v[m.payMode]) ? String(v[m.payMode]).trim() : (prev ? prev.paymentMode : 'Cash'),
+            transactionId: (m.txn !== -1 && v[m.txn]) ? String(v[m.txn]).trim() : (prev ? prev.transactionId : ''),
+            paidAt: prev ? (prev.paidAt || '') : '',
+            dispatchStatus: isPosted ? 'POSTED' : 'READY TO POST',
+            dispatchedAt: (m.dispAt !== -1 && v[m.dispAt]) ? String(v[m.dispAt]).trim() : (prev ? prev.dispatchedAt : ''),
+            trackingId: (m.track !== -1 && v[m.track]) ? String(v[m.track]).trim() : (prev ? prev.trackingId : ''),
+            isRefunded: prev ? Boolean(prev.isRefunded) : false,
+            refundUtr: prev ? (prev.refundUtr || '') : ''
+          };
+        }).filter(Boolean);
+
+        if (!selectedId && orders.length) selectedId = orders[0].id;
+        saveOrders();
+        renderAll();
+      }
+
+      // 7. Google Sheet Sync (Fetch + JSONP fallback)
+      function jsonp(url, cbParam) {
+        return new Promise(function (resolve, reject) {
+          var cb = 've_cb_' + Date.now() + '_' + Math.floor(Math.random() * 9999);
+          var sc = document.createElement('script');
+          var t = setTimeout(function () { clean(); reject(new Error('JSONP timed out.')); }, 10000);
+          function clean() { clearTimeout(t); if (sc.parentNode) sc.parentNode.removeChild(sc); try { delete window[cb]; } catch (e) {} }
+          window[cb] = function (d) { clean(); resolve(d); };
+          sc.src = url + (url.indexOf('?') === -1 ? '?' : '&') + cbParam + '=' + cb + '&_t=' + Date.now();
+          sc.onerror = function () { clean(); reject(new Error('Script blocked.')); };
+          document.body.appendChild(sc);
+        });
+      }
+
+      function showDiag(title, msg) {
+        document.getElementById('diagTitle').textContent = title;
+        document.getElementById('diagMsg').textContent = msg;
+        document.getElementById('diagBox').classList.remove('hidden');
+      }
+
+      function connectAppsScript(url) {
+        url = String(url || '').trim();
+        if (!url) return toast('Paste your Apps Script /exec URL.');
+        document.getElementById('diagBox').classList.add('hidden');
+        setSyncStatus('loading', 'Connecting to Apps Script...');
+        fetch(url + (url.indexOf('?') === -1 ? '?' : '&') + '_t=' + Date.now())
+          .then(function (r) { return r.text(); })
+          .then(function (txt) {
+            if (txt.trim().charAt(0) === '<') throw new Error('HTML login page returned. Set Web App access to "Anyone".');
+            var d = JSON.parse(txt);
+            if (d.status !== 'success') throw new Error(d.message || 'Invalid response.');
+            ingestTable(d.headers, d.rows || []);
+            source = { type: 'apps_script', url: url };
+            sSet(K_SOURCE, source);
+            setSyncStatus('ok', 'Synced ' + orders.length + ' students (2-Way Apps Script)');
+            toast('Synced ' + orders.length + ' students!');
+          })
+          .catch(function () {
+            jsonp(url, 'callback').then(function (d) {
+              if (!d || d.status !== 'success') throw new Error('Invalid JSONP payload.');
+              ingestTable(d.headers, d.rows || []);
+              source = { type: 'apps_script', url: url };
+              sSet(K_SOURCE, source);
+              setSyncStatus('ok', 'Synced ' + orders.length + ' students (JSONP)');
+              toast('Synced ' + orders.length + ' students!');
+            }).catch(function (err) {
+              setSyncStatus('err', 'Apps Script sync failed');
+              showDiag('Apps Script Error: ', err.message + ' Deploy as Web App ("Who has access: Anyone") or use Method C.');
+            });
+          });
+      }
+
+      function connectSheetLink(input) {
+        input = String(input || '').trim();
+        if (!input) return toast('Paste your Google Sheet link.');
+        document.getElementById('diagBox').classList.add('hidden');
+        var m = input.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+        var id = m ? m[1] : (/^[a-zA-Z0-9-_]{25,}$/.test(input) ? input : '');
+        var g = input.match(/gid=(\d+)/);
+        var gid = g ? g[1] : '0';
+        if (!id) return showDiag('Invalid Sheet Link: ', 'Could not find a Google Sheet ID.');
+        setSyncStatus('loading', 'Fetching Google Sheet...');
+        var csvUrl = 'https://docs.google.com/spreadsheets/d/' + id + '/gviz/tq?tqx=out:csv&gid=' + gid + '&_t=' + Date.now();
+        fetch(csvUrl).then(function (r) { return r.text(); }).then(function (txt) {
+          if (txt.trim().charAt(0) === '<') throw new Error('Sheet is private. Share as "Anyone with the link".');
+          var parsed = parseCSV(txt);
+          if (!parsed) throw new Error('No rows found.');
+          ingestTable(parsed.headers, parsed.rows);
+          source = { type: 'sheet_csv', url: input };
+          sSet(K_SOURCE, source);
+          setSyncStatus('ok', 'Loaded ' + orders.length + ' students from Sheet');
+          toast('Loaded ' + orders.length + ' students!');
+        }).catch(function (err) {
+          setSyncStatus('err', 'Sheet fetch failed');
+          showDiag('Sheet Error: ', err.message);
+        });
+      }
+
+      function pushToSheet(o) {
+        if (source.type !== 'apps_script' || !source.url || !o.rowNumber) return;
+        var c = calcOrder(o);
+        fetch(source.url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            rowNumber: o.rowNumber,
+            paymentStatus: o.paymentStatus,
+            totalPaid: o.paymentStatus === 'PAYMENT DONE' ? c.grand : '',
+            paymentMode: o.paymentMode || 'Cash',
+            transactionId: o.transactionId || '',
+            deliveryType: o.deliveryMode === 'delivery' ? 'Home Delivery' : 'Counter Pickup',
+            paidAt: o.paidAt || '',
+            dispatchStatus: o.dispatchStatus || 'READY TO POST',
+            dispatchedAt: o.dispatchedAt || '',
+            trackingId: o.trackingId || ''
+          })
+        }).catch(function () {});
+      }
+
+      // 8. Sample Data
+      function loadSample(notify) {
+        var headers = ['Student Name', "Father's Name", 'Mobile Number', 'Address', 'Post Office', 'Police Station', 'District', 'PIN Code', 'Delivery Mode', 'आधुनिक भारत का इतिहास', 'भारत और बिहार का भूगोल', 'भारतीय राजव्यवस्था', 'भौतिकी / Physics', 'रसायन विज्ञान / Chemistry', 'जीवविज्ञान / Biology', 'NCERT HISTORY अभ्यास प्रश्न', 'Payment Status'];
+        var rows = [
+          { rowNumber: 2, values: ['राहुल कुमार', 'रामेश्वर प्रसाद', '9876543210', 'साहेबगंज, वार्ड 5', 'साहेबगंज', 'साहेबगंज', 'मुजफ्फरपुर', '843125', 'Home Delivery', 1, 1, 1, 1, 1, 1, 1, 'PAYMENT DONE'] },
+          { rowNumber: 3, values: ['प्रिया कुमारी', 'सुधीर सिंह', '9123456789', 'कंकड़बाग रोड नं 4', 'लोहियानगर', 'कंकड़बाग', 'पटना', '800020', 'Home Delivery', 2, 2, 2, 2, 1, 1, 1, 'PENDING'] },
+          { rowNumber: 4, values: ['अमित राज', 'विजय कुमार', '9988776655', 'बोरिंग रोड', 'बोरिंग रोड', 'एसके पुरी', 'पटना', '800001', 'Counter Pickup', 1, 0, 0, 0, 0, 0, 1, 'PENDING'] }
+        ];
+        ingestTable(headers, rows);
+        orders[0].deliveryPreset = 'old_50'; // ₹350 paid for 7 books -> ₹150 refund due
+        orders[0].paidAt = new Date().toLocaleString('en-IN');
+        saveOrders();
+        renderAll();
+        setSyncStatus('ok', 'Sample data loaded (3 students)');
+        if (notify !== false) toast('Sample data loaded!');
+      }
+
+      // 9. Rendering
+      function renderAll() {
+        var pending = 0, paid = 0, collected = 0, ready = 0, posted = 0;
+        var delCol = 0, delCnt = 0, t1 = 0, t24 = 0, t59 = 0, t10p = 0;
+        var refTotal = 0, refPending = 0, refDone = 0, refCnt = 0, refPendCnt = 0;
+
+        orders.forEach(function (o) {
+          var c = calcOrder(o);
+          if (o.paymentStatus === 'PAYMENT DONE') {
+            paid++;
+            collected += c.grand;
+            if (o.dispatchStatus === 'POSTED') posted++;
+            else ready++;
+            if (o.deliveryMode === 'delivery' && c.delPaid > 0) {
+              delCnt++;
+              delCol += c.delPaid;
+              if (c.qtySum === 1) t1 += c.delPaid;
+              else if (c.qtySum <= 4) t24 += c.delPaid;
+              else if (c.qtySum < 10 && c.delPaid <= 200) t59 += c.delPaid;
+              else t10p += c.delPaid;
+            }
+            if (c.refundDue > 0) {
+              refCnt++;
+              refTotal += c.refundDue;
+              if (o.isRefunded) refDone += c.refundDue;
+              else { refPending += c.refundDue; refPendCnt++; }
+            }
+          } else {
+            pending++;
+          }
+        });
+
+        document.getElementById('kpiTotal').textContent = orders.length;
+        document.getElementById('kpiTotalSub').textContent = (colMap ? Object.keys(colMap.books).length : 7) + '/7 books mapped';
+        document.getElementById('kpiPending').textContent = pending;
+        document.getElementById('kpiPaid').textContent = paid;
+        document.getElementById('kpiPaidSub').textContent = 'Ready: ' + ready + ' · Posted: ' + posted;
+        document.getElementById('kpiCollected').textContent = '₹' + collected.toLocaleString('en-IN');
+        document.getElementById('kpiDelCollected').textContent = '₹' + delCol.toLocaleString('en-IN');
+        document.getElementById('kpiDelSub').textContent = delCnt + ' Home Deliveries';
+        document.getElementById('kpiRefundDue').textContent = '₹' + refPending.toLocaleString('en-IN');
+        document.getElementById('kpiRefundSub').textContent = 'Net Del: ₹' + (delCol - refTotal).toLocaleString('en-IN');
+
+        document.getElementById('navBadgePending').textContent = pending;
+        document.getElementById('navBadgeReady').textContent = ready;
+        document.getElementById('navBadgeRefund').textContent = refPendCnt;
+
+        document.getElementById('refCollected').textContent = '₹' + delCol.toLocaleString('en-IN');
+        document.getElementById('refBreakdown').textContent = '1-bk: ₹' + t1 + ' · 2–4: ₹' + t24 + ' · 5–9: ₹' + t59 + ' · 10+/Old: ₹' + t10p;
+        document.getElementById('refTotalDue').textContent = '₹' + refTotal.toLocaleString('en-IN');
+        document.getElementById('refCountSub').textContent = refCnt + ' overpaid orders';
+        document.getElementById('refNetDel').textContent = '₹' + (delCol - refTotal).toLocaleString('en-IN');
+        document.getElementById('refDoneSub').textContent = '₹' + refDone.toLocaleString('en-IN') + ' refunded so far';
+
+        renderRecentPaid();
+        renderPos();
+        renderDispatch();
+        renderRefunds();
+      }
+
+      function renderRecentPaid() {
+        var el = document.getElementById('recentPaidList');
+        var paidList = orders.filter(function (o) { return o.paymentStatus === 'PAYMENT DONE'; })
+          .sort(function (a, b) { return String(b.paidAt || '').localeCompare(String(a.paidAt || '')); })
+          .slice(0, 12);
+        if (!paidList.length) { el.innerHTML = '<div class="empty">No paid orders recorded yet.</div>'; return; }
+        el.innerHTML = paidList.map(function (o) {
+          var c = calcOrder(o);
+          return (
+            '<div class="audit-row">' +
+              '<div><strong>' + esc(o.name) + '</strong> <span class="badge badge-paid">' + esc(o.paymentMode) + '</span>' +
+              '<div style="font-size:11px;color:var(--muted);">' + esc(o.paidAt || 'Recorded') + ' · ' + (o.deliveryMode === 'delivery' ? 'Home Delivery' : 'Counter Pickup') + '</div></div>' +
+              '<div style="text-align:right;"><strong class="mono" style="color:var(--blue);">₹' + c.grand + '</strong> ' +
+              '<span class="badge ' + (o.dispatchStatus === 'POSTED' ? 'badge-posted' : 'badge-pending') + '">' + esc(o.dispatchStatus) + '</span></div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function renderPos() {
+        var q = (document.getElementById('posSearch').value || '').trim().toLowerCase();
+        document.getElementById('posSearchClear').classList.toggle('hidden', !q);
+
+        var pAll = orders.length, pPend = 0, pPaid = 0;
+        orders.forEach(function (o) { if (o.paymentStatus === 'PAYMENT DONE') pPaid++; else pPend++; });
+        document.getElementById('posCntAll').textContent = pAll;
+        document.getElementById('posCntPending').textContent = pPend;
+        document.getElementById('posCntPaid').textContent = pPaid;
+
+        var filtered = orders.filter(function (o) {
+          if (posFilter === 'pending' && o.paymentStatus === 'PAYMENT DONE') return false;
+          if (posFilter === 'paid' && o.paymentStatus !== 'PAYMENT DONE') return false;
+          if (!q) return true;
+          return o.name.toLowerCase().indexOf(q) !== -1 || o.father.toLowerCase().indexOf(q) !== -1 || o.mobile.indexOf(q) !== -1;
+        });
+
+        document.getElementById('posVisibleTxt').textContent = filtered.length + ' shown';
+        var list = document.getElementById('posStudentList');
+        if (!filtered.length) {
+          list.innerHTML = '<div class="empty">No matching students found.</div>';
+        } else {
+          list.innerHTML = filtered.map(function (o) {
+            var c = calcOrder(o);
+            var isPaid = o.paymentStatus === 'PAYMENT DONE';
+            return (
+              '<div class="student-item' + (o.id === selectedId ? ' active' : '') + '" data-action="select-order" data-id="' + esc(o.id) + '">' +
+                '<div><strong style="font-size:13.5px;">' + esc(o.name) + '</strong>' +
+                '<div style="font-size:11.5px;color:var(--muted);">Father: ' + esc(o.father || '—') + ' · <span class="mono">' + esc(o.mobile || '—') + '</span></div></div>' +
+                '<div style="text-align:right;flex-shrink:0;">' +
+                '<span class="badge ' + (isPaid ? 'badge-paid' : 'badge-pending') + '">' + (isPaid ? 'PAID' : 'PENDING') + '</span>' +
+                '<div class="mono" style="font-size:13.5px;font-weight:800;margin-top:3px;">₹' + c.grand + '</div></div>' +
+              '</div>'
+            );
+          }).join('');
+        }
+
+        var ord = orders.find(function (o) { return o.id === selectedId; });
+        document.getElementById('posPlaceholder').classList.toggle('hidden', Boolean(ord));
+        document.getElementById('posCheckoutCard').classList.toggle('hidden', !ord);
+        if (!ord) return;
+
+        var calc = calcOrder(ord);
+        var isPaidOrd = ord.paymentStatus === 'PAYMENT DONE';
+        document.getElementById('chkName').textContent = ord.name;
+        document.getElementById('chkFather').textContent = ord.father || '—';
+        document.getElementById('chkMobile').textContent = ord.mobile || '—';
+        var b = document.getElementById('chkBadge');
+        b.className = 'badge ' + (isPaidOrd ? 'badge-paid' : 'badge-pending');
+        b.textContent = isPaidOrd ? 'PAYMENT DONE' : 'PENDING';
+
+        document.getElementById('btnPickup').classList.toggle('active', ord.deliveryMode !== 'delivery');
+        document.getElementById('btnDelivery').classList.toggle('active', ord.deliveryMode === 'delivery');
+
+        var ovr = document.getElementById('delOverrideBox');
+        if (ord.deliveryMode === 'delivery' && calc.qtySum > 4) {
+          ovr.classList.remove('hidden');
+          document.getElementById('delOverrideTitle').textContent = calc.qtySum >= 10 ? '10+ Books (2 Parcels — ₹400)' : '5–9 Books (1 Parcel — ₹200)';
+          document.getElementById('delOverrideParcel').textContent = calc.parcels + ' Parcel' + (calc.parcels > 1 ? 's' : '');
+          document.getElementById('ovrOldAmt').textContent = '₹' + (calc.qtySum * 50);
+          var curP = ord.deliveryPreset || (calc.qtySum >= 10 ? 'flat_400' : 'flat_200');
+          document.getElementById('ovrBtn200').classList.toggle('active', curP === 'flat_200');
+          document.getElementById('ovrBtn400').classList.toggle('active', curP === 'flat_400');
+          document.getElementById('ovrBtnOld').classList.toggle('active', curP === 'old_50');
+          var ci = document.getElementById('ovrCustomInput');
+          if (document.activeElement !== ci) ci.value = curP === 'custom' ? (ord.customDeliveryFee || '') : '';
+        } else {
+          ovr.classList.add('hidden');
+        }
+
+        document.getElementById('chkBookCount').textContent = calc.qtySum + ' Books';
+        document.getElementById('chkBooksList').innerHTML = BOOKS.map(function (bk) {
+          var q = Math.max(0, parseInt((ord.books && ord.books[bk.id]) || 0, 10) || 0);
+          return (
+            '<div class="book-row' + (q > 0 ? ' has-qty' : '') + '">' +
+              '<div style="flex:1;min-width:0;"><div style="font-size:12.5px;font-weight:700;">' + esc(bk.title) + '</div><div style="font-size:11px;color:var(--muted);">₹' + bk.price + '</div></div>' +
+              '<div class="qty-box">' +
+                '<button type="button" class="qty-btn" data-action="book-qty" data-book="' + bk.id + '" data-delta="-1">−</button>' +
+                '<span class="qty-num">' + q + '</span>' +
+                '<button type="button" class="qty-btn" data-action="book-qty" data-book="' + bk.id + '" data-delta="1">+</button>' +
+              '</div>' +
+              '<div class="mono" style="min-width:48px;text-align:right;font-size:12px;font-weight:800;">₹' + (q * bk.price) + '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        document.getElementById('chkSumQty').textContent = calc.qtySum;
+        document.getElementById('chkSubtotal').textContent = '₹' + calc.sub;
+        document.getElementById('chkDelRule').textContent = '(' + calc.rule + ')';
+        document.getElementById('chkDelFee').textContent = '₹' + calc.delPaid;
+        document.getElementById('chkGrandTotal').textContent = '₹' + calc.grand;
+
+        var mode = ord.paymentMode || 'Cash';
+        Array.prototype.forEach.call(document.querySelectorAll('#payModesGrid .mode-btn'), function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-mode') === mode);
+        });
+        var isDig = mode === 'UPI / QR' || mode === 'Online';
+        document.getElementById('txnBox').classList.toggle('hidden', !isDig);
+        var ti = document.getElementById('txnInput');
+        if (isDig && document.activeElement !== ti) ti.value = ord.transactionId || '';
+
+        document.getElementById('btnMarkPaid').textContent = isPaidOrd ? ('Update Paid Order (₹' + calc.grand + ')') : ('Collect ₹' + calc.grand + ' & Mark Payment Done');
+        document.getElementById('btnUndoPaid').classList.toggle('hidden', !isPaidOrd);
+      }
+
+      function getDispatchOrders() {
+        var q = (document.getElementById('dispatchSearch').value || '').trim().toLowerCase();
+        document.getElementById('dispatchSearchClear').classList.toggle('hidden', !q);
+        var paid = orders.filter(function (o) { return o.paymentStatus === 'PAYMENT DONE'; });
+        var rCnt = 0, pCnt = 0;
+        paid.forEach(function (o) { if (o.dispatchStatus === 'POSTED') pCnt++; else rCnt++; });
+        document.getElementById('dCntReady').textContent = rCnt;
+        document.getElementById('dCntPosted').textContent = pCnt;
+        document.getElementById('dCntAll').textContent = paid.length;
+
+        return paid.filter(function (o) {
+          if (dispatchFilter === 'ready' && o.dispatchStatus === 'POSTED') return false;
+          if (dispatchFilter === 'posted' && o.dispatchStatus !== 'POSTED') return false;
+          if (!q) return true;
+          return o.name.toLowerCase().indexOf(q) !== -1 || o.mobile.indexOf(q) !== -1 || o.pin.indexOf(q) !== -1 || (o.trackingId || '').toLowerCase().indexOf(q) !== -1;
+        });
+      }
+
+      function renderDispatch() {
+        var list = getDispatchOrders();
+        var ci = document.getElementById('customerIdInput');
+        if (document.activeElement !== ci) ci.value = customerId;
+
+        var undoBtn = document.getElementById('btnUndoLastBatch');
+        var validBatch = lastPostedBatch.filter(function (id) { return orders.some(function (o) { return o.id === id && o.dispatchStatus === 'POSTED'; }); });
+        undoBtn.classList.toggle('hidden', validBatch.length === 0);
+        undoBtn.textContent = 'Undo Last Batch (' + validBatch.length + ')';
+
+        var checkedIds = Object.keys(dispatchSel).filter(function (id) { return dispatchSel[id]; });
+        document.getElementById('btnPrintLabels').textContent = 'Print Labels (' + checkedIds.length + ')';
+
+        var postedSel = checkedIds.filter(function (id) { var o = orders.find(function (x) { return x.id === id; }); return o && o.dispatchStatus === 'POSTED'; });
+        document.getElementById('dupAlertBox').classList.toggle('hidden', postedSel.length === 0);
+        document.getElementById('dupAlertTxt').textContent = 'Duplicate Alert: ' + postedSel.length + ' selected student(s) already POSTED.';
+
+        var grid = document.getElementById('dispatchGrid');
+        if (!list.length) {
+          grid.innerHTML = '<div class="card empty" style="grid-column:1/-1;">No paid students in this Dispatch filter.</div>';
+          return;
+        }
+        grid.innerHTML = list.map(function (o) {
+          var c = calcOrder(o);
+          var isPosted = o.dispatchStatus === 'POSTED';
+          var isChk = Boolean(dispatchSel[o.id]);
+          var addr = [o.address, o.po ? 'PO: ' + o.po : '', o.ps ? 'PS: ' + o.ps : '', o.district, o.pin ? 'PIN: ' + o.pin : ''].filter(Boolean).join(', ') || 'No address added';
+          var chips = c.items.map(function (it) { return '<span class="chip">' + esc(it.title) + ' × ' + it.qty + '</span>'; }).join('');
+          return (
+            '<div class="dcard' + (isChk ? ' checked' : '') + (isPosted ? ' posted' : '') + '">' +
+              '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">' +
+                '<label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer;">' +
+                  '<input type="checkbox" style="width:18px;height:18px;margin-top:2px;accent-color:var(--blue);" data-action="toggle-dsel" data-id="' + esc(o.id) + '"' + (isChk ? ' checked' : '') + ' />' +
+                  '<div><strong>' + esc(o.name) + '</strong><div style="font-size:11.5px;color:var(--muted);">Father: ' + esc(o.father || '—') + ' · <span class="mono">' + esc(o.mobile || '—') + '</span></div></div>' +
+                '</label>' +
+                '<div style="text-align:right;flex-shrink:0;">' +
+                  '<span class="badge ' + (isPosted ? 'badge-posted' : 'badge-paid') + '">' + (isPosted ? 'POSTED' : 'READY TO POST') + '</span>' +
+                  (c.parcels > 1 ? '<div style="margin-top:3px;"><span class="badge badge-parcel">2 PARCELS (10+ BKS)</span></div>' : '') +
+                  (o.deliveryMode !== 'delivery' ? '<div style="margin-top:3px;"><button type="button" class="btn-sm btn-amber" style="min-height:22px;padding:1px 6px;font-size:9.5px;" data-action="switch-to-home" data-id="' + esc(o.id) + '">Switch to Home Delivery</button></div>' : '') +
+                '</div>' +
+              '</div>' +
+              '<div class="dcard-addr"><strong>TO:</strong> ' + esc(addr) + '</div>' +
+              '<div style="display:flex;flex-wrap:wrap;gap:4px;">' + chips + '</div>' +
+              '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-top:1px dashed var(--border);padding-top:8px;">' +
+                '<input type="text" class="input mono" style="flex:1;min-width:130px;min-height:34px;padding:4px 8px;font-size:11px;" placeholder="Tracking ID..." value="' + esc(o.trackingId || '') + '" data-action="edit-track" data-id="' + esc(o.id) + '" />' +
+                '<button type="button" class="btn-sm btn-soft" data-action="open-addr" data-id="' + esc(o.id) + '">Addr</button>' +
+                '<button type="button" class="btn-sm ' + (isPosted ? 'btn-amber' : 'btn-primary') + '" data-action="toggle-posted" data-id="' + esc(o.id) + '">' + (isPosted ? 'Undo' : 'Mark Posted') + '</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function renderRefunds() {
+        var q = (document.getElementById('refundSearch').value || '').trim().toLowerCase();
+        document.getElementById('refundSearchClear').classList.toggle('hidden', !q);
+
+        var paidDel = orders.filter(function (o) { return o.paymentStatus === 'PAYMENT DONE' && o.deliveryMode === 'delivery'; });
+        var cDue = 0, cPend = 0, cDone = 0;
+        paidDel.forEach(function (o) {
+          var r = calcOrder(o).refundDue;
+          if (r > 0) { cDue++; if (o.isRefunded) cDone++; else cPend++; }
+        });
+        document.getElementById('rCntDue').textContent = cDue;
+        document.getElementById('rCntPending').textContent = cPend;
+        document.getElementById('rCntDone').textContent = cDone;
+        document.getElementById('rCntAllDel').textContent = paidDel.length;
+
+        var filtered = paidDel.filter(function (o) {
+          var r = calcOrder(o).refundDue;
+          if (refundFilter === 'due' && r <= 0) return false;
+          if (refundFilter === 'pending' && (r <= 0 || o.isRefunded)) return false;
+          if (refundFilter === 'refunded' && (r <= 0 || !o.isRefunded)) return false;
+          if (!q) return true;
+          return o.name.toLowerCase().indexOf(q) !== -1 || o.father.toLowerCase().indexOf(q) !== -1 || o.mobile.indexOf(q) !== -1 || (o.refundUtr || '').toLowerCase().indexOf(q) !== -1;
+        });
+
+        var tbody = document.getElementById('refundTbody');
+        document.getElementById('refundEmpty').classList.toggle('hidden', filtered.length > 0);
+        tbody.innerHTML = filtered.map(function (o, i) {
+          var c = calcOrder(o);
+          var hasR = c.refundDue > 0;
+          return (
+            '<tr>' +
+              '<td><strong>' + (i + 1) + '</strong></td>' +
+              '<td><strong>' + esc(o.name) + '</strong><div style="font-size:11px;color:var(--muted);">Father: ' + esc(o.father || '—') + '</div></td>' +
+              '<td class="mono" style="font-weight:700;">' + esc(o.mobile || '—') + '</td>' +
+              '<td style="text-align:center;"><strong>' + c.qtySum + ' bks</strong><div style="font-size:10.5px;font-weight:700;color:' + (c.parcels === 2 ? 'var(--amber)' : 'var(--muted)') + ';">' + c.parcels + ' Parcel' + (c.parcels > 1 ? 's' : '') + '</div></td>' +
+              '<td class="mono" style="text-align:right;font-weight:700;">₹' + c.delPaid + '</td>' +
+              '<td class="mono" style="text-align:right;">₹' + c.applicable + '</td>' +
+              '<td class="mono" style="text-align:right;font-weight:800;color:' + (hasR ? 'var(--red)' : 'var(--muted)') + ';">₹' + c.refundDue + '</td>' +
+              '<td>' + (hasR
+                ? '<span class="badge ' + (o.isRefunded ? 'badge-paid' : 'badge-pending') + '">' + (o.isRefunded ? 'REFUNDED' : 'PENDING') + '</span>' +
+                  '<input type="text" class="input mono" style="min-height:30px;margin-top:4px;padding:3px 6px;font-size:11px;" placeholder="Refund UTR..." value="' + esc(o.refundUtr || '') + '" data-action="edit-rutr" data-id="' + esc(o.id) + '" />'
+                : '<span style="font-size:11px;color:var(--muted);">No Refund</span>') +
+              '</td>' +
+              '<td style="text-align:right;">' + (hasR
+                ? '<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end;">' +
+                    '<button type="button" class="btn-sm ' + (o.isRefunded ? 'btn-soft' : 'btn-green') + '" data-action="toggle-refunded" data-id="' + esc(o.id) + '">' + (o.isRefunded ? 'Undo' : 'Mark Refunded') + '</button>' +
+                    '<button type="button" class="btn-sm btn-outline" style="min-height:26px;font-size:10px;" data-action="copy-refund-wa" data-id="' + esc(o.id) + '">WhatsApp</button>' +
+                  '</div>'
+                : '—') +
+              '</td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+
+      // 10. Printing Engines (A4 Speed Post, 5-Col PO Sign Sheet, Receipt, Refund Summary)
+      function doPrint(html, askPostIds) {
+        document.getElementById('printArea').innerHTML = html;
+        setTimeout(function () {
+          window.print();
+          if (askPostIds && askPostIds.length) {
+            pendingPostIds = askPostIds.slice();
+            document.getElementById('postConfirmTxt').innerHTML = 'Mark these <strong>' + askPostIds.length + ' printed student(s)</strong> as <strong>POSTED</strong>?';
+            document.getElementById('postConfirmModal').classList.remove('hidden');
+          }
+        }, 120);
+      }
+
+      function getTargetDispatchPrint() {
+        var ids = Object.keys(dispatchSel).filter(function (id) { return dispatchSel[id]; });
+        if (ids.length) return orders.filter(function (o) { return o.paymentStatus === 'PAYMENT DONE' && dispatchSel[o.id]; });
+        return orders.filter(function (o) { return o.paymentStatus === 'PAYMENT DONE' && o.dispatchStatus !== 'POSTED'; });
+      }
+
+      function buildLabelsHTML(list, perPage) {
+        var cols = perPage === 2 ? 1 : 2;
+        var rows = Math.ceil(perPage / cols);
+        var pages = '';
+        for (var p = 0; p < list.length; p += perPage) {
+          var slice = list.slice(p, p + perPage);
+          var isLast = p + perPage >= list.length;
+          var cards = slice.map(function (o) {
+            var c = calcOrder(o);
+            var fullAddr = [o.address, o.po ? 'PO: ' + o.po : '', o.ps ? 'PS: ' + o.ps : '', o.district].filter(Boolean).join(', ');
+            var bRows = c.items.map(function (it, i) {
+              return '<tr><td style="border:1px solid #94a3b8;padding:2px 4px;text-align:center;">' + (i + 1) + '</td><td style="border:1px solid #94a3b8;padding:2px 4px;font-weight:700;">' + esc(it.title) + '</td><td style="border:1px solid #94a3b8;padding:2px 4px;text-align:center;font-weight:800;">' + it.qty + '</td><td style="border:1px solid #94a3b8;padding:2px 4px;text-align:center;">☐</td></tr>';
+            }).join('');
+            return (
+              '<div style="border:1.5px dashed #0f172a;border-radius:6px;padding:7px 9px;display:flex;flex-direction:column;justify-content:space-between;break-inside:avoid;">' +
+                '<div>' +
+                  '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #0f172a;padding-bottom:3px;margin-bottom:4px;font-size:11px;">' +
+                    '<strong>SPEED POST' + (c.parcels > 1 ? ' (2 PARCELS)' : '') + '</strong>' +
+                    (customerId ? '<span style="background:#0f172a;color:#fff;padding:1px 6px;border-radius:3px;font-family:monospace;font-size:10px;">CID: ' + esc(customerId) + '</span>' : '') +
+                  '</div>' +
+                  '<div style="font-size:11.5px;line-height:1.35;margin-bottom:4px;">' +
+                    '<div style="font-size:13px;font-weight:900;">' + esc(o.name) + '</div>' +
+                    '<div>S/o or D/o: <strong>' + esc(o.father || '—') + '</strong></div>' +
+                    '<div>' + esc(fullAddr || '—') + '</div>' +
+                    '<div style="margin-top:2px;font-weight:900;">PIN: ' + esc(o.pin || '______') + ' &nbsp;|&nbsp; MOB: ' + esc(o.mobile || '—') + '</div>' +
+                  '</div>' +
+                  '<table style="width:100%;border-collapse:collapse;font-size:9.5px;"><tbody>' + bRows + '</tbody></table>' +
+                '</div>' +
+                '<div style="border-top:1px dashed #64748b;padding-top:3px;font-size:9.5px;display:flex;justify-content:space-between;">' +
+                  '<span><strong>FROM:</strong> ' + esc(sender.name) + ', ' + esc(sender.address) + ' (' + esc(sender.mobile) + ')</span>' +
+                  '<strong>' + c.qtySum + ' Bks</strong>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join('');
+          pages += '<div style="width:194mm;height:281mm;margin:0 auto;display:grid;grid-template-columns:repeat(' + cols + ',1fr);grid-template-rows:repeat(' + rows + ',1fr);gap:4mm;' + (!isLast ? 'page-break-after:always;' : '') + '">' + cards + '</div>';
+        }
+        return '<style>@page{size:A4 portrait;margin:8mm;}</style>' + pages;
+      }
+
+      // 5-Column Post Office Sign Sheet with Stamp & Sign box on last page
+      function buildPoSignSheetHTML(list) {
+        var today = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+        var totalQty = 0;
+        var rows = list.map(function (o, i) {
+          var q = calcOrder(o).qtySum;
+          totalQty += q;
+          return '<tr><td style="border:1px solid #0f172a;padding:6px 8px;text-align:center;">' + (i + 1) + '</td><td style="border:1px solid #0f172a;padding:6px 8px;font-weight:800;">' + esc(o.name) + '</td><td style="border:1px solid #0f172a;padding:6px 8px;">' + esc(o.father || '—') + '</td><td style="border:1px solid #0f172a;padding:6px 8px;text-align:center;font-family:monospace;font-weight:800;">' + esc(o.pin || '—') + '</td><td style="border:1px solid #0f172a;padding:6px 8px;text-align:center;font-weight:800;">' + q + '</td></tr>';
+        }).join('');
+        return (
+          '<style>@page{size:A4 portrait;margin:10mm;}</style>' +
+          '<div style="font-family:Arial,sans-serif;color:#0f172a;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f172a;padding-bottom:6px;margin-bottom:10px;">' +
+              '<div><strong style="font-size:15px;">' + esc(sender.name) + ' — POST OFFICE SIGN SHEET</strong><div style="font-size:11px;">' + esc(sender.address) + ' · Mob: ' + esc(sender.mobile) + '</div></div>' +
+              '<div style="text-align:right;font-size:11.5px;">' + (customerId ? '<div><strong>Customer ID:</strong> ' + esc(customerId) + '</div>' : '') + '<div><strong>Date:</strong> ' + today + '</div></div>' +
+            '</div>' +
+            '<table style="width:100%;border-collapse:collapse;font-size:12px;">' +
+              '<thead><tr style="background:#f1f5f9;"><th style="border:1px solid #0f172a;padding:7px;width:48px;">S.No</th><th style="border:1px solid #0f172a;padding:7px;text-align:left;">Name</th><th style="border:1px solid #0f172a;padding:7px;text-align:left;">Father\'s Name</th><th style="border:1px solid #0f172a;padding:7px;width:95px;">Pincode</th><th style="border:1px solid #0f172a;padding:7px;width:80px;">Quantity</th></tr></thead>' +
+              '<tbody>' + rows + '<tr style="background:#f8fafc;font-weight:900;"><td colspan="4" style="border:1px solid #0f172a;padding:7px;text-align:right;">TOTAL PARCELS: ' + list.length + ' &nbsp;|&nbsp; TOTAL BOOKS:</td><td style="border:1px solid #0f172a;padding:7px;text-align:center;">' + totalQty + '</td></tr></tbody>' +
+            '</table>' +
+            '<div style="margin-top:28px;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;break-inside:avoid;">' +
+              '<div style="width:44%;border-top:1.5px solid #0f172a;padding-top:6px;text-align:center;font-size:12px;font-weight:800;">Sender Signature</div>' +
+              '<div style="width:48%;border:1.5px solid #0f172a;border-radius:6px;height:84px;padding:8px;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:12px;font-weight:800;">Post Office Sign &amp; Round Stamp</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function buildReceiptHTML(o) {
+        var c = calcOrder(o);
+        var rows = c.items.map(function (it, i) { return '<tr><td style="border-bottom:1px solid #cbd5e1;padding:4px;">' + (i + 1) + '</td><td style="border-bottom:1px solid #cbd5e1;padding:4px;">' + esc(it.title) + '</td><td style="border-bottom:1px solid #cbd5e1;padding:4px;text-align:center;">' + it.qty + '</td><td style="border-bottom:1px solid #cbd5e1;padding:4px;text-align:right;">₹' + it.line + '</td></tr>'; }).join('');
+        return '<style>@page{size:A5 portrait;margin:8mm;}</style><div style="max-width:130mm;margin:0 auto;border:1.5px solid #0f172a;border-radius:8px;padding:12px;font-family:Arial,sans-serif;"><h3 style="text-align:center;margin-bottom:4px;">' + esc(sender.name) + '</h3><div style="text-align:center;font-size:11px;border-bottom:1px solid #0f172a;padding-bottom:6px;margin-bottom:8px;">Book Billing Receipt · ' + esc(sender.mobile) + '</div><div style="font-size:12px;margin-bottom:8px;"><strong>' + esc(o.name) + '</strong> (Father: ' + esc(o.father || '—') + ') · Mob: ' + esc(o.mobile || '—') + '</div><table style="width:100%;border-collapse:collapse;font-size:11.5px;">' + rows + '</table><div style="margin-top:8px;font-size:12px;border-top:1px dashed #64748b;padding-top:6px;"><div style="display:flex;justify-content:space-between;"><span>Books (' + c.qtySum + '):</span><strong>₹' + c.sub + '</strong></div><div style="display:flex;justify-content:space-between;"><span>Delivery (' + esc(c.rule) + '):</span><strong>₹' + c.delPaid + '</strong></div><div style="display:flex;justify-content:space-between;font-size:15px;font-weight:900;margin-top:4px;"><span>GRAND TOTAL:</span><span>₹' + c.grand + '</span></div></div></div>';
+      }
+
+      function buildRefundReportHTML() {
+        var list = orders.filter(function (o) { return o.paymentStatus === 'PAYMENT DONE' && calcOrder(o).refundDue > 0; });
+        var rows = list.map(function (o, i) {
+          var c = calcOrder(o);
+          return '<tr><td style="border:1px solid #0f172a;padding:5px;text-align:center;">' + (i + 1) + '</td><td style="border:1px solid #0f172a;padding:5px;">' + esc(o.name) + '</td><td style="border:1px solid #0f172a;padding:5px;font-family:monospace;">' + esc(o.mobile) + '</td><td style="border:1px solid #0f172a;padding:5px;text-align:center;">' + c.qtySum + ' (' + c.parcels + 'P)</td><td style="border:1px solid #0f172a;padding:5px;text-align:right;">₹' + c.delPaid + '</td><td style="border:1px solid #0f172a;padding:5px;text-align:right;">₹' + c.applicable + '</td><td style="border:1px solid #0f172a;padding:5px;text-align:right;font-weight:800;">₹' + c.refundDue + '</td><td style="border:1px solid #0f172a;padding:5px;">' + (o.isRefunded ? 'REFUNDED (' + esc(o.refundUtr || 'Done') + ')' : 'PENDING') + '</td></tr>';
+        }).join('');
+        return '<style>@page{size:A4 portrait;margin:10mm;}</style><div style="font-family:Arial,sans-serif;"><h2>' + esc(sender.name) + ' — Excess Delivery Refund Summary</h2><table style="width:100%;border-collapse:collapse;font-size:11.5px;margin-top:10px;"><thead><tr style="background:#f1f5f9;"><th style="border:1px solid #0f172a;padding:6px;">#</th><th style="border:1px solid #0f172a;padding:6px;text-align:left;">Student</th><th style="border:1px solid #0f172a;padding:6px;">Mobile</th><th style="border:1px solid #0f172a;padding:6px;">Books</th><th style="border:1px solid #0f172a;padding:6px;">Paid</th><th style="border:1px solid #0f172a;padding:6px;">Applicable</th><th style="border:1px solid #0f172a;padding:6px;">Refund</th><th style="border:1px solid #0f172a;padding:6px;">Status</th></tr></thead><tbody>' + (rows || '<tr><td colspan="8" style="border:1px solid #0f172a;padding:10px;text-align:center;">No refunds due.</td></tr>') + '</tbody></table></div>';
+      }
+
+      // 11. View Switcher & Events
+      function switchView(v) {
+        activeView = v;
+        ['overview', 'pos', 'dispatch', 'refunds', 'sync'].forEach(function (k) {
+          document.getElementById('sec-' + k).classList.toggle('hidden', k !== v);
+        });
+        Array.prototype.forEach.call(document.querySelectorAll('.nav-btn'), function (b) {
+          b.classList.toggle('active', b.getAttribute('data-view') === v);
+        });
+        if (v === 'dispatch') renderDispatch();
+        if (v === 'refunds') renderRefunds();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function bindEvents() {
+        document.addEventListener('click', function (ev) {
+          var el = ev.target.closest('[data-action]');
+          if (!el) return;
+          var act = el.getAttribute('data-action');
+          var ord = orders.find(function (o) { return o.id === selectedId; });
+
+          if (act === 'switch-view') switchView(el.getAttribute('data-view'));
+          else if (act === 'open-modal') document.getElementById(el.getAttribute('data-target')).classList.remove('hidden');
+          else if (act === 'close-modal') document.getElementById(el.getAttribute('data-target')).classList.add('hidden');
+          else if (act === 'hide-diag') document.getElementById('diagBox').classList.add('hidden');
+          else if (act === 'open-col-check') {
+            document.getElementById('colCheckBody').innerHTML = '<div class="books-wrap">' + BOOKS.map(function (b) {
+              var idx = (colMap && colMap.books[b.id] !== undefined) ? colMap.books[b.id] : -1;
+              return '<div class="book-row"><strong>' + esc(b.title) + '</strong><span style="font-weight:800;color:' + (idx !== -1 ? 'var(--green)' : 'var(--amber)') + ';">' + (idx !== -1 ? 'Col #' + (idx + 1) : 'Default') + '</span></div>';
+            }).join('') + '</div>';
+            document.getElementById('colCheckModal').classList.remove('hidden');
+          }
+          else if (act === 'open-manual') {
+            document.getElementById('walkBooksWrap').innerHTML = BOOKS.map(function (b) {
+              return '<div class="book-row"><span><strong>' + esc(b.title) + '</strong> (₹' + b.price + ')</span><input type="number" min="0" value="0" data-wb="' + b.id + '" class="input mono" style="width:60px;min-height:32px;padding:2px 6px;text-align:center;" /></div>';
+            }).join('');
+            document.getElementById('walkInModal').classList.remove('hidden');
+          }
+          else if (act === 'clear-pos-search') { document.getElementById('posSearch').value = ''; renderPos(); }
+          else if (act === 'clear-dispatch-search') { document.getElementById('dispatchSearch').value = ''; renderDispatch(); }
+          else if (act === 'clear-refund-search') { document.getElementById('refundSearch').value = ''; renderRefunds(); }
+          else if (act === 'set-pos-filter') {
+            posFilter = el.getAttribute('data-filter');
+            Array.prototype.forEach.call(document.querySelectorAll('#posFilterPills .pill'), function (p) { p.classList.toggle('active', p === el); });
+            renderPos();
+          }
+          else if (act === 'set-dispatch-filter') {
+            dispatchFilter = el.getAttribute('data-dfilter');
+            Array.prototype.forEach.call(document.querySelectorAll('#dispatchFilterPills .pill'), function (p) { p.classList.toggle('active', p === el); });
+            renderDispatch();
+          }
+          else if (act === 'set-refund-filter') {
+            refundFilter = el.getAttribute('data-rfilter');
+            Array.prototype.forEach.call(document.querySelectorAll('#refundFilterPills .pill'), function (p) { p.classList.toggle('active', p === el); });
+            renderRefunds();
+          }
+          else if (act === 'select-order') { selectedId = el.getAttribute('data-id'); renderPos(); }
+          else if (act === 'set-delivery' && ord) { ord.deliveryMode = el.getAttribute('data-mode'); saveOrders(); renderAll(); }
+          else if (act === 'set-del-preset' && ord) { ord.deliveryPreset = el.getAttribute('data-preset'); saveOrders(); renderAll(); }
+          else if (act === 'book-qty' && ord) {
+            var bid = el.getAttribute('data-book'), d = parseInt(el.getAttribute('data-delta'), 10);
+            ord.books[bid] = Math.max(0, (parseInt(ord.books[bid] || 0, 10) || 0) + d);
+            saveOrders(); renderAll();
+          }
+          else if (act === 'set-paymode' && ord) { ord.paymentMode = el.getAttribute('data-mode'); saveOrders(); renderPos(); }
+          else if (act === 'paste-txn' && ord) {
+            if (navigator.clipboard && navigator.clipboard.readText) {
+              navigator.clipboard.readText().then(function (t) { ord.transactionId = t.trim(); document.getElementById('txnInput').value = ord.transactionId; saveOrders(); toast('Pasted UTR ID!'); }).catch(function () { toast('Tap input & paste UTR.'); });
+            } else toast('Tap input & paste UTR.');
+          }
+          else if (act === 'mark-paid' && ord) {
+            ord.paymentStatus = 'PAYMENT DONE';
+            ord.dispatchStatus = ord.dispatchStatus || 'READY TO POST';
+            ord.paidAt = new Date().toLocaleString('en-IN');
+            saveOrders(); pushToSheet(ord); renderAll();
+            toast('Marked PAYMENT DONE & Ready to Post!');
+          }
+          else if (act === 'undo-paid' && ord) {
+            ord.paymentStatus = 'PENDING';
+            saveOrders(); pushToSheet(ord); renderAll();
+            toast('Reverted to PENDING.');
+          }
+          else if (act === 'print-receipt' && ord) doPrint(buildReceiptHTML(ord), null);
+          else if (act === 'copy-whatsapp-bill' && ord) {
+            var c = calcOrder(ord);
+            copyText('*' + sender.name + ' — Bill*\nStudent: ' + ord.name + '\nBooks (' + c.qtySum + '): ₹' + c.sub + '\nDelivery (' + c.rule + '): ₹' + c.delPaid + '\n*Total: ₹' + c.grand + '*\nStatus: ' + ord.paymentStatus, 'Copied WhatsApp bill!');
+          }
+          else if (act === 'toggle-dsel') { dispatchSel[el.getAttribute('data-id')] = el.checked; renderDispatch(); }
+          else if (act === 'select-all-ready') {
+            dispatchSel = {};
+            orders.forEach(function (o) { if (o.paymentStatus === 'PAYMENT DONE' && o.dispatchStatus !== 'POSTED') dispatchSel[o.id] = true; });
+            renderDispatch();
+          }
+          else if (act === 'clear-dispatch-sel') { dispatchSel = {}; renderDispatch(); }
+          else if (act === 'uncheck-posted') {
+            Object.keys(dispatchSel).forEach(function (id) { var o = orders.find(function (x) { return x.id === id; }); if (o && o.dispatchStatus === 'POSTED') delete dispatchSel[id]; });
+            renderDispatch();
+          }
+          else if (act === 'save-customer-id') {
+            customerId = document.getElementById('customerIdInput').value.trim();
+            try { localStorage.setItem(K_CUST_ID, customerId); } catch (e) {}
+            toast(customerId ? 'Saved Customer ID: ' + customerId : 'Cleared Customer ID.');
+          }
+          else if (act === 'print-labels') {
+            var targets = getTargetDispatchPrint();
+            if (!targets.length) return toast('No paid orders selected.');
+            var per = parseInt(document.getElementById('printLayoutSelect').value, 10) || 4;
+            var ask = targets.filter(function (o) { return o.dispatchStatus !== 'POSTED'; }).map(function (o) { return o.id; });
+            doPrint(buildLabelsHTML(targets, per), ask);
+          }
+          else if (act === 'print-po-sheet') {
+            var poTargets = getTargetDispatchPrint();
+            if (!poTargets.length) return toast('No paid orders selected.');
+            doPrint(buildPoSignSheetHTML(poTargets), null);
+          }
+          else if (act === 'confirm-post-batch') {
+            var stamp = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+            lastPostedBatch = pendingPostIds.slice();
+            sSet(K_LAST_BATCH, lastPostedBatch);
+            pendingPostIds.forEach(function (id) {
+              var o = orders.find(function (x) { return x.id === id; });
+              if (o) { o.dispatchStatus = 'POSTED'; o.dispatchedAt = stamp; delete dispatchSel[o.id]; pushToSheet(o); }
+            });
+            pendingPostIds = [];
+            saveOrders();
+            document.getElementById('postConfirmModal').classList.add('hidden');
+            renderAll();
+            toast('Marked batch as POSTED!');
+          }
+          else if (act === 'undo-last-batch') {
+            var cnt = 0;
+            lastPostedBatch.forEach(function (id) {
+              var o = orders.find(function (x) { return x.id === id; });
+              if (o && o.dispatchStatus === 'POSTED') { o.dispatchStatus = 'READY TO POST'; o.dispatchedAt = ''; dispatchSel[o.id] = true; pushToSheet(o); cnt++; }
+            });
+            lastPostedBatch = [];
+            sSet(K_LAST_BATCH, []);
+            saveOrders(); renderAll();
+            toast('Reverted ' + cnt + ' order(s) to Ready to Post!');
+          }
+          else if (act === 'toggle-posted') {
+            var tOrd = orders.find(function (o) { return o.id === el.getAttribute('data-id'); });
+            if (!tOrd) return;
+            var toPost = tOrd.dispatchStatus !== 'POSTED';
+            tOrd.dispatchStatus = toPost ? 'POSTED' : 'READY TO POST';
+            tOrd.dispatchedAt = toPost ? new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
+            if (toPost) { lastPostedBatch = [tOrd.id]; sSet(K_LAST_BATCH, lastPostedBatch); }
+            saveOrders(); pushToSheet(tOrd); renderAll();
+            toast(toPost ? 'Marked POSTED!' : 'Moved to Ready to Post.');
+          }
+          else if (act === 'switch-to-home') {
+            var hOrd = orders.find(function (o) { return o.id === el.getAttribute('data-id'); });
+            if (!hOrd) return;
+            hOrd.deliveryMode = 'delivery';
+            saveOrders(); pushToSheet(hOrd); renderAll();
+            toast('Switched to Home Delivery!');
+          }
+          else if (act === 'open-addr') {
+            var aOrd = orders.find(function (o) { return o.id === el.getAttribute('data-id'); });
+            if (!aOrd) return;
+            document.getElementById('editAddrId').value = aOrd.id;
+            document.getElementById('editAddrVillage').value = aOrd.address || '';
+            document.getElementById('editAddrPo').value = aOrd.po || '';
+            document.getElementById('editAddrPs').value = aOrd.ps || '';
+            document.getElementById('editAddrDistrict').value = aOrd.district || '';
+            document.getElementById('editAddrPin').value = aOrd.pin || '';
+            document.getElementById('editAddrModal').classList.remove('hidden');
+          }
+          else if (act === 'toggle-refunded') {
+            var rOrd = orders.find(function (o) { return o.id === el.getAttribute('data-id'); });
+            if (!rOrd) return;
+            rOrd.isRefunded = !rOrd.isRefunded;
+            saveOrders(); renderAll();
+            toast(rOrd.isRefunded ? 'Marked Refunded!' : 'Reverted to Pending.');
+          }
+          else if (act === 'copy-refund-wa') {
+            var rw = orders.find(function (o) { return o.id === el.getAttribute('data-id'); });
+            if (!rw) return;
+            var rc = calcOrder(rw);
+            copyText('*' + sender.name + ' — Refund*\nStudent: ' + rw.name + '\nBooks: ' + rc.qtySum + ' (' + rc.parcels + ' Parcel)\nPaid: ₹' + rc.delPaid + ' | Applicable: ₹' + rc.applicable + '\n*Refund Due: ₹' + rc.refundDue + '*\nStatus: ' + (rw.isRefunded ? 'REFUNDED' : 'PENDING'), 'Copied refund message!');
+          }
+          else if (act === 'print-refund-report') doPrint(buildRefundReportHTML(), null);
+          else if (act === 'connect-apps-script') connectAppsScript(document.getElementById('appsScriptUrlInput').value);
+          else if (act === 'connect-sheet-link') connectSheetLink(document.getElementById('sheetLinkInput').value);
+          else if (act === 'refresh-live') {
+            if (source.type === 'apps_script') connectAppsScript(source.url);
+            else if (source.type === 'sheet_csv') connectSheetLink(source.url);
+            else toast('Connect a Google Sheet in Sync tab first.');
+          }
+          else if (act === 'load-paste-csv') {
+            var parsed = parseCSV(document.getElementById('pasteCsvInput').value);
+            if (!parsed) return toast('Paste valid CSV/TSV rows.');
+            ingestTable(parsed.headers, parsed.rows);
+            setSyncStatus('ok', 'Loaded ' + orders.length + ' students from paste');
+            toast('Loaded ' + orders.length + ' students!');
+          }
+          else if (act === 'load-sample') loadSample(true);
+          else if (act === 'copy-codegs') copyText(CODE_GS, 'Copied Code.gs!');
+          else if (act === 'save-sender') {
+            sender.name = document.getElementById('senderNameInput').value.trim() || 'Vidya Education by Rahul Sir';
+            sender.address = document.getElementById('senderAddrInput').value.trim() || 'Patna, Bihar';
+            sender.mobile = document.getElementById('senderMobileInput').value.trim() || '9835000000';
+            sSet(K_SENDER, sender);
+            toast('Saved Sender details!');
+          }
+          else if (act === 'export-json') {
+            var blob = new Blob([JSON.stringify({ orders: orders, customerId: customerId, sender: sender }, null, 2)], { type: 'application/json' });
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'vidya_pos_backup_' + new Date().toISOString().slice(0, 10) + '.json';
+            a.click();
+            toast('Exported JSON backup!');
+          }
+        });
+
+        document.getElementById('posSearch').addEventListener('input', renderPos);
+        document.getElementById('dispatchSearch').addEventListener('input', renderDispatch);
+        document.getElementById('refundSearch').addEventListener('input', renderRefunds);
+
+        document.getElementById('ovrCustomInput').addEventListener('input', function (ev) {
+          var o = orders.find(function (x) { return x.id === selectedId; });
+          if (!o) return;
+          o.deliveryPreset = 'custom';
+          o.customDeliveryFee = Math.max(0, parseInt(ev.target.value, 10) || 0);
+          saveOrders(); renderAll();
+        });
+
+        document.getElementById('txnInput').addEventListener('input', function (ev) {
+          var o = orders.find(function (x) { return x.id === selectedId; });
+          if (!o) return;
+          o.transactionId = ev.target.value;
+          saveOrders();
+        });
+
+        document.addEventListener('input', function (ev) {
+          var act = ev.target.getAttribute('data-action');
+          if (act === 'edit-track') {
+            var o = orders.find(function (x) { return x.id === ev.target.getAttribute('data-id'); });
+            if (o) { o.trackingId = ev.target.value; saveOrders(); }
+          } else if (act === 'edit-rutr') {
+            var r = orders.find(function (x) { return x.id === ev.target.getAttribute('data-id'); });
+            if (r) { r.refundUtr = ev.target.value; saveOrders(); }
+          }
+        });
+
+        document.getElementById('editAddrForm').addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var o = orders.find(function (x) { return x.id === document.getElementById('editAddrId').value; });
+          if (!o) return;
+          o.address = document.getElementById('editAddrVillage').value.trim();
+          o.po = document.getElementById('editAddrPo').value.trim();
+          o.ps = document.getElementById('editAddrPs').value.trim();
+          o.district = document.getElementById('editAddrDistrict').value.trim();
+          o.pin = document.getElementById('editAddrPin').value.replace(/\D/g, '').slice(0, 6);
+          saveOrders();
+          document.getElementById('editAddrModal').classList.add('hidden');
+          renderDispatch();
+          toast('Updated address!');
+        });
+
+        document.getElementById('walkInForm').addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var name = document.getElementById('walkName').value.trim();
+          var mob = document.getElementById('walkMobile').value.trim();
+          if (!name || !mob) return;
+          var books = {};
+          BOOKS.forEach(function (b) { books[b.id] = 0; });
+          Array.prototype.forEach.call(document.querySelectorAll('[data-wb]'), function (inp) {
+            books[inp.getAttribute('data-wb')] = Math.max(0, parseInt(inp.value, 10) || 0);
+          });
+          var pin = document.getElementById('walkPin').value.replace(/\D/g, '').slice(0, 6);
+          var n = {
+            id: 'walk_' + Date.now(), rowNumber: null, name: name, father: document.getElementById('walkFather').value.trim(),
+            mobile: mob, address: document.getElementById('walkAddr').value.trim(), po: '', ps: '', district: '', pin: pin,
+            books: books, deliveryMode: pin.length === 6 ? 'delivery' : 'pickup', deliveryPreset: null, customDeliveryFee: 200,
+            paymentStatus: 'PENDING', paymentMode: 'Cash', transactionId: '', paidAt: '', dispatchStatus: 'READY TO POST',
+            dispatchedAt: '', trackingId: '', isRefunded: false, refundUtr: ''
+          };
+          orders.unshift(n);
+          selectedId = n.id;
+          saveOrders();
+          document.getElementById('walkInModal').classList.add('hidden');
+          document.getElementById('walkInForm').reset();
+          switchView('pos');
+          renderAll();
+          toast('Added walk-in order!');
+        });
+
+        document.getElementById('csvFileInput').addEventListener('change', function (ev) {
+          var f = ev.target.files && ev.target.files[0];
+          if (!f) return;
+          var r = new FileReader();
+          r.onload = function (e) {
+            var p = parseCSV(e.target.result);
+            if (p) { ingestTable(p.headers, p.rows); setSyncStatus('ok', 'Imported ' + orders.length + ' students'); toast('Imported ' + orders.length + ' students!'); }
+          };
+          r.readAsText(f);
+        });
+
+        document.getElementById('jsonFileInput').addEventListener('change', function (ev) {
+          var f = ev.target.files && ev.target.files[0];
+          if (!f) return;
+          var r = new FileReader();
+          r.onload = function (e) {
+            try {
+              var d = JSON.parse(e.target.result);
+              if (Array.isArray(d.orders)) {
+                orders = d.orders;
+                if (d.customerId) customerId = d.customerId;
+                if (d.sender) sender = d.sender;
+                saveOrders(); renderAll();
+                toast('Restored backup!');
+              }
+            } catch (err) { toast('Invalid JSON file.'); }
+          };
+          r.readAsText(f);
+        });
+      }
+
+      // 12. Boot
+      window.addEventListener('DOMContentLoaded', function () {
+        document.getElementById('codeGsPre').textContent = CODE_GS;
+        orders = sGet(K_ORDERS, []);
+        source = sGet(K_SOURCE, { type: 'none', url: '' });
+        sender = sGet(K_SENDER, sender);
+        lastPostedBatch = sGet(K_LAST_BATCH, []);
+        try { customerId = localStorage.getItem(K_CUST_ID) || ''; } catch (e) {}
+
+        document.getElementById('senderNameInput').value = sender.name;
+        document.getElementById('senderAddrInput').value = sender.address;
+        document.getElementById('senderMobileInput').value = sender.mobile;
+        if (source.type === 'apps_script') document.getElementById('appsScriptUrlInput').value = source.url;
+        if (source.type === 'sheet_csv') document.getElementById('sheetLinkInput').value = source.url;
+
+        bindEvents();
+        if (!orders.length) loadSample(false);
+        else { selectedId = orders[0].id; setSyncStatus('ok', 'Restored ' + orders.length + ' saved orders'); renderAll(); }
+        switchView('pos');
+      });
+    })();
+  </script>
+</body>
+</html>
+```
