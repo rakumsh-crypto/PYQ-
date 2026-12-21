@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -1399,70 +1398,108 @@
         });
 
         orders = rowObjs.map(function (ro, idx) {
-          var v = ro.values || [];
-          var rn = ro.rowNumber || (idx + 2);
+          var v = [];
+          var rn = idx + 2;
+          if (ro && Array.isArray(ro.values)) {
+            v = ro.values;
+            rn = ro.rowNumber || ro._rowNumber || (idx + 2);
+          } else if (Array.isArray(ro)) {
+            v = ro;
+          } else if (ro && typeof ro === 'object') {
+            rn = ro._rowNumber || ro.rowNumber || (idx + 2);
+            v = headers.map(function (h) { return ro[h] !== undefined ? ro[h] : ''; });
+          }
+
           var name = m.name !== -1 ? String(v[m.name] || '').trim() : '';
           var mob = m.mobile !== -1 ? String(v[m.mobile] || '').replace(/[^\d+]/g, '').trim() : '';
           if (!name && !mob) return null;
+      // 7. Google Sheet Sync (Fetch + Resilient JSONP matching Code.gs)
+      function fetchJsonp(baseUrl, timeoutMs) {
+        return new Promise(function (resolve, reject) {
+          var cbName = 'veCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+          var script = document.createElement('script');
+          var done = false;
 
-          var books = {};
-          BOOKS.forEach(function (b) { books[b.id] = m.books[b.id] !== undefined ? parseQty(v[m.books[b.id]]) : 0; });
+          var timer = setTimeout(function () {
+            if (done) return;
+            done = true;
+            cleanup();
+            reject(new Error('JSONP request timed out. Check your internet or Apps Script URL.'));
+          }, timeoutMs || 15000);
 
-          var pin = m.pin !== -1 ? String(v[m.pin] || '').replace(/\D/g, '').slice(0, 6) : '';
-          var delRaw = m.del !== -1 ? String(v[m.del] || '').toLowerCase() : '';
-          var delMode = (delRaw.indexOf('home') !== -1 || delRaw.indexOf('post') !== -1 || pin.length === 6) ? 'delivery' : 'pickup';
+          function cleanup() {
+            clearTimeout(timer);
+            try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+            if (script && script.parentNode) script.parentNode.removeChild(script);
+          }
 
-          var payRaw = m.payStatus !== -1 ? String(v[m.payStatus] || '').trim().toUpperCase() : '';
-          var dispRaw = m.dispStatus !== -1 ? String(v[m.dispStatus] || '').trim().toUpperCase() : '';
-          var prev = prevByKey['r_' + rn] || prevByKey[(mob + '_' + name).toLowerCase()];
+          window[cbName] = function (payload) {
+            if (done) return;
+            done = true;
+            cleanup();
 
-          var isPaid = payRaw === 'PAYMENT DONE' || payRaw === 'PAID' || (prev && prev.paymentStatus === 'PAYMENT DONE');
-          var isPosted = dispRaw === 'POSTED' || dispRaw === 'DISPATCHED' || (prev && prev.dispatchStatus === 'POSTED');
+            if (payload && payload.ok === false) {
+              reject(new Error(payload.error || 'Apps Script returned an error.'));
+              return;
+            }
+            if (payload && payload.status === 'error') {
+              reject(new Error(payload.message || 'Apps Script returned an error.'));
+              return;
+            }
 
-          return {
-            id: prev ? prev.id : ('ord_' + rn + '_' + Math.random().toString(36).slice(2, 6)),
-            rowNumber: rn,
-            name: name || ('Student #' + rn),
-            father: m.father !== -1 ? String(v[m.father] || '').trim() : '',
-            mobile: mob,
-            address: m.addr !== -1 ? String(v[m.addr] || '').trim() : '',
-            po: m.po !== -1 ? String(v[m.po] || '').trim() : '',
-            ps: m.ps !== -1 ? String(v[m.ps] || '').trim() : '',
-            district: m.dist !== -1 ? String(v[m.dist] || '').trim() : '',
-            pin: pin,
-            books: books,
-            deliveryMode: prev ? prev.deliveryMode : delMode,
-            deliveryPreset: prev ? prev.deliveryPreset : null,
-            customDeliveryFee: prev ? prev.customDeliveryFee : 200,
-            paymentStatus: isPaid ? 'PAYMENT DONE' : 'PENDING',
-            paymentMode: (m.payMode !== -1 && v[m.payMode]) ? String(v[m.payMode]).trim() : (prev ? prev.paymentMode : 'Cash'),
-            transactionId: (m.txn !== -1 && v[m.txn]) ? String(v[m.txn]).trim() : (prev ? prev.transactionId : ''),
-            paidAt: prev ? (prev.paidAt || '') : '',
-            dispatchStatus: isPosted ? 'POSTED' : 'READY TO POST',
-            dispatchedAt: (m.dispAt !== -1 && v[m.dispAt]) ? String(v[m.dispAt]).trim() : (prev ? prev.dispatchedAt : ''),
-            trackingId: (m.track !== -1 && v[m.track]) ? String(v[m.track]).trim() : (prev ? prev.trackingId : ''),
-            isRefunded: prev ? Boolean(prev.isRefunded) : false,
-            refundUtr: prev ? (prev.refundUtr || '') : ''
+            var rows = Array.isArray(payload)
+              ? payload
+              : (payload && Array.isArray(payload.rows)
+                ? payload.rows
+                : (payload && Array.isArray(payload.data) ? payload.data : null));
+
+            if (!rows) {
+              reject(new Error('Invalid JSONP payload: expected { ok: true, rows: [...] }'));
+              return;
+            }
+
+            var headers = (payload && Array.isArray(payload.headers))
+              ? payload.headers
+              : (rows.length && rows[0] && typeof rows[0] === 'object' && !Array.isArray(rows[0]) && !Array.isArray(rows[0].values)
+                ? Object.keys(rows[0]).filter(function (k) { return k !== '_rowNumber' && k !== 'rowNumber'; })
+                : []);
+
+            resolve({
+              ok: true,
+              headers: headers,
+              rows: rows,
+              sheetName: (payload && payload.sheetName) ? payload.sheetName : ''
+            });
           };
-        }).filter(Boolean);
 
-        if (!selectedId && orders.length) selectedId = orders[0].id;
-        saveOrders();
-        renderAll();
+          script.onerror = function () {
+            if (done) return;
+            done = true;
+            cleanup();
+            reject(new Error('Failed to load Apps Script URL. Ensure it ends in /exec and Access is Anyone.'));
+          };
+
+          var cleanUrl = String(baseUrl || '').trim();
+          var sep = cleanUrl.indexOf('?') === -1 ? '?' : '&';
+          script.src = cleanUrl + sep + 'callback=' + encodeURIComponent(cbName) + '&_t=' + Date.now();
+          (document.head || document.body).appendChild(script);
+        });
       }
 
-      // 7. Google Sheet Sync (Fetch + JSONP fallback)
-      function jsonp(url, cbParam) {
-        return new Promise(function (resolve, reject) {
-          var cb = 've_cb_' + Date.now() + '_' + Math.floor(Math.random() * 9999);
-          var sc = document.createElement('script');
-          var t = setTimeout(function () { clean(); reject(new Error('JSONP timed out.')); }, 10000);
-          function clean() { clearTimeout(t); if (sc.parentNode) sc.parentNode.removeChild(sc); try { delete window[cb]; } catch (e) {} }
-          window[cb] = function (d) { clean(); resolve(d); };
-          sc.src = url + (url.indexOf('?') === -1 ? '?' : '&') + cbParam + '=' + cb + '&_t=' + Date.now();
-          sc.onerror = function () { clean(); reject(new Error('Script blocked.')); };
-          document.body.appendChild(sc);
-        });
+      function normalizePayloadResponse(d) {
+        if (!d) throw new Error('Empty response.');
+        if (d.ok === false) throw new Error(d.error || 'Apps Script returned an error.');
+        if (d.status === 'error') throw new Error(d.message || 'Apps Script returned an error.');
+        var rows = Array.isArray(d)
+          ? d
+          : (Array.isArray(d.rows) ? d.rows : (Array.isArray(d.data) ? d.data : null));
+        if (!rows) throw new Error('Invalid payload: missing rows array.');
+        var headers = Array.isArray(d.headers)
+          ? d.headers
+          : (rows.length && rows[0] && typeof rows[0] === 'object' && !Array.isArray(rows[0]) && !Array.isArray(rows[0].values)
+            ? Object.keys(rows[0]).filter(function (k) { return k !== '_rowNumber' && k !== 'rowNumber'; })
+            : []);
+        return { headers: headers, rows: rows };
       }
 
       function showDiag(title, msg) {
@@ -1480,18 +1517,16 @@
           .then(function (r) { return r.text(); })
           .then(function (txt) {
             if (txt.trim().charAt(0) === '<') throw new Error('HTML login page returned. Set Web App access to "Anyone".');
-            var d = JSON.parse(txt);
-            if (d.status !== 'success') throw new Error(d.message || 'Invalid response.');
-            ingestTable(d.headers, d.rows || []);
+            var norm = normalizePayloadResponse(JSON.parse(txt));
+            ingestTable(norm.headers, norm.rows);
             source = { type: 'apps_script', url: url };
             sSet(K_SOURCE, source);
             setSyncStatus('ok', 'Synced ' + orders.length + ' students (2-Way Apps Script)');
             toast('Synced ' + orders.length + ' students!');
           })
           .catch(function () {
-            jsonp(url, 'callback').then(function (d) {
-              if (!d || d.status !== 'success') throw new Error('Invalid JSONP payload.');
-              ingestTable(d.headers, d.rows || []);
+            fetchJsonp(url, 15000).then(function (res) {
+              ingestTable(res.headers, res.rows);
               source = { type: 'apps_script', url: url };
               sSet(K_SOURCE, source);
               setSyncStatus('ok', 'Synced ' + orders.length + ' students (JSONP)');
