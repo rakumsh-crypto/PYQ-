@@ -286,7 +286,7 @@
       flex-direction: column;
       border: 1px solid var(--border-light);
       border-radius: 14px;
-      overflow: hidden;
+      overflow-x: hidden;
       background: #fff;
     }
     .student-item {
@@ -1176,6 +1176,10 @@
       var sender = { name: 'Vidya Education by Rahul Sir', address: 'Patna, Bihar', mobile: '9835000000' };
 
       var CODE_GS = [
+        'function out_(obj) {',
+        '  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);',
+        '}',
+        '',
         'function doGet(e) {',
         '  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];',
         '  var data = sheet.getDataRange().getValues();',
@@ -1185,41 +1189,64 @@
         '    if (data[i].join("").trim() === "") continue;',
         '    rows.push({ rowNumber: i + 1, values: data[i] });',
         '  }',
-        '  var out = JSON.stringify({ status: "success", headers: headers, rows: rows });',
+        '  var json = JSON.stringify({ status: "success", headers: headers, rows: rows });',
         '  var cb = e && e.parameter && e.parameter.callback;',
-        '  if (cb) return ContentService.createTextOutput(cb + "(" + out + ");").setMimeType(ContentService.MimeType.JAVASCRIPT);',
-        '  return ContentService.createTextOutput(out).setMimeType(ContentService.MimeType.JSON);',
+        '  if (cb && /^[A-Za-z0-9_$.]+$/.test(cb)) {',
+        '    return ContentService.createTextOutput(cb + "(" + json + ");").setMimeType(ContentService.MimeType.JAVASCRIPT);',
+        '  }',
+        '  return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);',
         '}',
+        '',
         'function doPost(e) {',
-        '  var p = JSON.parse(e.postData.contents);',
-        '  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];',
-        '  var r = parseInt(p.rowNumber, 10);',
-        '  if (!r || r < 2) return ContentService.createTextOutput(JSON.stringify({ status: "error" })).setMimeType(ContentService.MimeType.JSON);',
-        '  var headers = sheet.getRange(1, 1, 1, Math.max(sheet.getLastColumn(), 1)).getValues()[0];',
-        '  var need = ["Payment Status", "Total Paid (₹)", "Payment Mode", "Transaction ID", "Delivery Type", "Paid At", "Dispatch Status", "Dispatched At", "Tracking ID"];',
-        '  var map = {};',
-        '  need.forEach(function(n) {',
-        '    var idx = headers.findIndex(function(h) { return String(h).trim().toLowerCase() === n.toLowerCase(); });',
-        '    if (idx === -1) { idx = sheet.getLastColumn(); sheet.getRange(1, idx + 1).setValue(n).setFontWeight("bold"); }',
-        '    map[n] = idx + 1;',
-        '  });',
-        '  if (p.paymentStatus !== undefined) {',
-        '    sheet.getRange(r, map["Payment Status"]).setValue(p.paymentStatus);',
-        '    sheet.getRange(r, map["Total Paid (₹)"]).setValue(p.totalPaid || "");',
-        '    sheet.getRange(r, map["Payment Mode"]).setValue(p.paymentMode || "");',
-        '    sheet.getRange(r, map["Transaction ID"]).setNumberFormat("@").setValue(p.transactionId || "");',
-        '    sheet.getRange(r, map["Delivery Type"]).setValue(p.deliveryType || "");',
-        '    sheet.getRange(r, map["Paid At"]).setValue(p.paidAt || "");',
+        '  var lock = LockService.getScriptLock();',
+        '  try {',
+        '    lock.waitLock(30000);',
+        '    var p = JSON.parse(e.postData.contents);',
+        '    var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];',
+        '    var r = parseInt(p.rowNumber, 10);',
+        '    if (!r || r < 2) return out_({ status: "error", message: "Bad row number" });',
+        '',
+        '    var headers = sheet.getRange(1, 1, 1, Math.max(sheet.getLastColumn(), 1)).getValues()[0];',
+        '    var need = ["Payment Status", "Total Paid (₹)", "Payment Mode", "Transaction ID", "Delivery Type", "Paid At", "Dispatch Status", "Dispatched At", "Tracking ID"];',
+        '    var map = {};',
+        '    need.forEach(function (n) {',
+        '      var idx = -1;',
+        '      for (var k = 0; k < headers.length; k++) {',
+        '        if (String(headers[k]).trim().toLowerCase() === n.toLowerCase()) { idx = k; break; }',
+        '      }',
+        '      if (idx === -1) {',
+        '        headers.push(n);',
+        '        idx = headers.length - 1;',
+        '        sheet.getRange(1, idx + 1).setValue(n).setFontWeight("bold");',
+        '      }',
+        '      map[n] = idx + 1;',
+        '    });',
+        '',
+        '    if (p.paymentStatus !== undefined) {',
+        '      sheet.getRange(r, map["Payment Status"]).setValue(p.paymentStatus);',
+        '      sheet.getRange(r, map["Total Paid (₹)"]).setValue(p.totalPaid || "");',
+        '      sheet.getRange(r, map["Payment Mode"]).setValue(p.paymentMode || "");',
+        '      sheet.getRange(r, map["Transaction ID"]).setNumberFormat("@").setValue(p.transactionId || "");',
+        '      sheet.getRange(r, map["Delivery Type"]).setValue(p.deliveryType || "");',
+        '      sheet.getRange(r, map["Paid At"]).setValue(p.paidAt || "");',
+        '    }',
+        '    if (p.dispatchStatus !== undefined) {',
+        '      sheet.getRange(r, map["Dispatch Status"]).setValue(p.dispatchStatus);',
+        '      sheet.getRange(r, map["Dispatched At"]).setValue(p.dispatchedAt || "");',
+        '      sheet.getRange(r, map["Tracking ID"]).setNumberFormat("@").setValue(p.trackingId || "");',
+        '    }',
+        '',
+        '    var rowRange = sheet.getRange(r, 1, 1, headers.length);',
+        '    if (p.dispatchStatus === "POSTED") rowRange.setBackground("#dbeafe");',
+        '    else if (p.paymentStatus === "PAYMENT DONE") rowRange.setBackground("#dcfce7");',
+        '    else rowRange.setBackground(null);',
+        '',
+        '    return out_({ status: "success", rowNumber: r });',
+        '  } catch (err) {',
+        '    return out_({ status: "error", message: String(err) });',
+        '  } finally {',
+        '    try { lock.releaseLock(); } catch (x) {}',
         '  }',
-        '  if (p.dispatchStatus !== undefined) {',
-        '    sheet.getRange(r, map["Dispatch Status"]).setValue(p.dispatchStatus);',
-        '    sheet.getRange(r, map["Dispatched At"]).setValue(p.dispatchedAt || "");',
-        '    sheet.getRange(r, map["Tracking ID"]).setNumberFormat("@").setValue(p.trackingId || "");',
-        '  }',
-        '  var rowRange = sheet.getRange(r, 1, 1, sheet.getLastColumn());',
-        '  if (p.dispatchStatus === "POSTED") rowRange.setBackground("#dbeafe");',
-        '  else if (p.paymentStatus === "PAYMENT DONE") rowRange.setBackground("#dcfce7");',
-        '  return ContentService.createTextOutput(JSON.stringify({ status: "success", rowNumber: r })).setMimeType(ContentService.MimeType.JSON);',
         '}'
       ].join('\n');
 
@@ -1230,6 +1257,29 @@
       function sGet(k, fb) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (e) { return fb; } }
       function sSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
       function saveOrders() { sSet(K_ORDERS, orders); }
+
+      function cleanMobile(v) {
+        var d = String(v == null ? '' : v).replace(/\D/g, '');
+        if (d.length === 12 && d.indexOf('91') === 0) d = d.slice(2);
+        if (d.length === 11 && d.charAt(0) === '0') d = d.slice(1);
+        return d;
+      }
+
+      // Makes sure every order (saved, restored or imported) has all fields the screens read.
+      function normalizeOrders(list) {
+        var textKeys = ['name', 'father', 'mobile', 'address', 'po', 'ps', 'district', 'pin', 'paymentMode', 'transactionId', 'paidAt', 'dispatchedAt', 'trackingId', 'refundUtr'];
+        return (Array.isArray(list) ? list : []).filter(function (o) { return o && typeof o === 'object'; }).map(function (o, i) {
+          textKeys.forEach(function (k) { o[k] = o[k] == null ? '' : String(o[k]); });
+          o.id = o.id ? String(o.id) : 'ord_' + Date.now() + '_' + i;
+          if (!o.books || typeof o.books !== 'object') o.books = {};
+          o.paymentStatus = o.paymentStatus === 'PAYMENT DONE' ? 'PAYMENT DONE' : 'PENDING';
+          o.dispatchStatus = o.dispatchStatus === 'POSTED' ? 'POSTED' : 'READY TO POST';
+          o.deliveryMode = o.deliveryMode === 'delivery' ? 'delivery' : 'pickup';
+          o.paymentMode = o.paymentMode || 'Cash';
+          o.isRefunded = Boolean(o.isRefunded);
+          return o;
+        });
+      }
 
       function setSyncStatus(st, txt) {
         var dot = document.getElementById('syncDot');
@@ -1316,7 +1366,7 @@
 
       // 6. Column Mapping & CSV Parser
       function mapColumns(headers) {
-        var m = { name: -1, father: -1, mobile: -1, addr: -1, po: -1, ps: -1, dist: -1, pin: -1, del: -1, payStatus: -1, totalPaid: -1, payMode: -1, txn: -1, dispStatus: -1, dispAt: -1, track: -1, books: {} };
+        var m = { name: -1, father: -1, mobile: -1, addr: -1, po: -1, ps: -1, dist: -1, pin: -1, del: -1, payStatus: -1, totalPaid: -1, payMode: -1, txn: -1, dispStatus: -1, dispAt: -1, track: -1, landmark: -1, block: -1, state: -1, paidAt: -1, books: {} };
         var used = {};
         var low = headers.map(function (h) { return String(h || '').trim().toLowerCase(); });
 
@@ -1350,6 +1400,10 @@
           else if (m.dispStatus === -1 && h.indexOf('dispatch status') !== -1) m.dispStatus = c;
           else if (m.dispAt === -1 && h.indexOf('dispatched at') !== -1) m.dispAt = c;
           else if (m.track === -1 && h.indexOf('tracking') !== -1) m.track = c;
+          else if (m.landmark === -1 && (h.indexOf('landmark') !== -1 || h.indexOf('land mark') !== -1)) m.landmark = c;
+          else if (m.block === -1 && h.indexOf('block') !== -1) m.block = c;
+          else if (m.state === -1 && (h === 'state' || h.indexOf('राज्य') !== -1)) m.state = c;
+          else if (m.paidAt === -1 && h.indexOf('paid at') !== -1) m.paidAt = c;
         }
         colMap = m;
         return m;
@@ -1364,7 +1418,7 @@
       }
 
       function parseCSV(raw) {
-        var text = String(raw || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
+        var text = String(raw || '').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
         if (!text) return null;
         var delim = text.split('\n')[0].indexOf('\t') !== -1 ? '\t' : ',';
         var rows = [], cur = [], val = '', inQ = false;
@@ -1386,18 +1440,25 @@
         if (rows.length < 2) return null;
         return {
           headers: rows[0],
-          rows: rows.slice(1).filter(function (r) { return r.join('').trim() !== ''; }).map(function (r, idx) { return { rowNumber: idx + 2, values: r }; })
+          rows: rows.slice(1).map(function (r, idx) { return { rowNumber: idx + 2, values: r }; }).filter(function (ro) { return ro.values.join('').trim() !== ''; })
         };
       }
 
       function ingestTable(headers, rowObjs) {
         var m = mapColumns(headers);
-        var prevByKey = {};
-        orders.forEach(function (o) {
-          prevByKey[o.rowNumber ? 'r_' + o.rowNumber : (o.mobile + '_' + o.name).toLowerCase()] = o;
-        });
+        var previous = orders;
 
-        orders = rowObjs.map(function (ro, idx) {
+        // Remember what was done on this device so a refresh from the sheet does not erase it.
+        var prevByKey = {};
+        previous.forEach(function (o) {
+          if (o.sample) return;
+          if (o.rowNumber) prevByKey['r_' + o.rowNumber] = o;
+          prevByKey[(String(o.mobile || '') + '_' + String(o.name || '')).toLowerCase()] = o;
+        });
+        // Walk-in orders only exist in this app, so they stay.
+        var walkIns = previous.filter(function (o) { return !o.sample && !o.rowNumber; });
+
+        var fresh = rowObjs.map(function (ro, idx) {
           var v = [];
           var rn = idx + 2;
           if (ro && Array.isArray(ro.values)) {
@@ -1410,9 +1471,97 @@
             v = headers.map(function (h) { return ro[h] !== undefined ? ro[h] : ''; });
           }
 
-          var name = m.name !== -1 ? String(v[m.name] || '').trim() : '';
-          var mob = m.mobile !== -1 ? String(v[m.mobile] || '').replace(/[^\d+]/g, '').trim() : '';
+          var get = function (k) {
+            var i = m[k];
+            return (i === -1 || i === undefined || v[i] === undefined || v[i] === null) ? '' : String(v[i]).trim();
+          };
+          var name = get('name');
+          var mob = cleanMobile(get('mobile'));
           if (!name && !mob) return null;
+
+          var prev = prevByKey['r_' + rn] || prevByKey[(mob + '_' + name).toLowerCase()] || null;
+          // The same row number now belongs to a different person: do not carry the old state over.
+          if (prev && prev.mobile && mob && prev.mobile !== mob) prev = null;
+
+          // Address. Landmark, Block and State from the form are folded in so they print on the label.
+          var landmark = get('landmark'), block = get('block'), state = get('state');
+          var addr = {
+            address: [get('addr'), landmark ? 'Landmark: ' + landmark : '', block ? 'Block: ' + block : ''].filter(Boolean).join(', '),
+            po: get('po'),
+            ps: get('ps'),
+            district: [get('dist'), state].filter(Boolean).join(', '),
+            pin: get('pin').replace(/\D/g, '').slice(0, 6)
+          };
+          if (prev && prev.addrEdited) {
+            addr = { address: prev.address, po: prev.po, ps: prev.ps, district: prev.district, pin: prev.pin };
+          }
+
+          // Books: quantities from the sheet, unless this device already holds quantities.
+          var sheetBooks = {};
+          BOOKS.forEach(function (b) {
+            var ci = m.books[b.id];
+            sheetBooks[b.id] = ci === undefined ? 0 : parseQty(v[ci]);
+          });
+          var prevQty = 0;
+          if (prev && prev.books) {
+            BOOKS.forEach(function (b) { prevQty += Math.max(0, parseInt(prev.books[b.id], 10) || 0); });
+          }
+          var books = (prev && prevQty > 0) ? JSON.parse(JSON.stringify(prev.books)) : sheetBooks;
+
+          // Payment and dispatch: the sheet wins when it has a value, otherwise keep what this device knows.
+          var rawPay = get('payStatus').toUpperCase();
+          var paymentStatus = rawPay
+            ? (/^(PAYMENT DONE|PAID|DONE|YES|Y)$/.test(rawPay) ? 'PAYMENT DONE' : 'PENDING')
+            : (prev ? prev.paymentStatus : 'PENDING');
+          var rawDisp = get('dispStatus').toUpperCase();
+          var dispatchStatus = rawDisp
+            ? (rawDisp.indexOf('POSTED') !== -1 ? 'POSTED' : 'READY TO POST')
+            : (prev ? prev.dispatchStatus : 'READY TO POST');
+          var rawDel = get('del').toLowerCase();
+          var deliveryMode;
+          if (rawDel) deliveryMode = /pick|counter/.test(rawDel) ? 'pickup' : 'delivery';
+          else if (prev) deliveryMode = prev.deliveryMode;
+          else deliveryMode = addr.pin.length === 6 ? 'delivery' : 'pickup';
+
+          return {
+            id: 'row_' + rn,
+            rowNumber: rn,
+            name: name,
+            father: get('father'),
+            mobile: mob,
+            address: addr.address,
+            po: addr.po,
+            ps: addr.ps,
+            district: addr.district,
+            pin: addr.pin,
+            addrEdited: Boolean(prev && prev.addrEdited),
+            books: books,
+            deliveryMode: deliveryMode,
+            deliveryPreset: prev ? (prev.deliveryPreset || null) : null,
+            customDeliveryFee: (prev && prev.customDeliveryFee != null) ? prev.customDeliveryFee : 200,
+            paymentStatus: paymentStatus,
+            paymentMode: get('payMode') || (prev && prev.paymentMode) || 'Cash',
+            transactionId: get('txn') || (prev && prev.transactionId) || '',
+            paidAt: get('paidAt') || (prev && prev.paidAt) || '',
+            paidTs: prev ? (prev.paidTs || 0) : 0,
+            dispatchStatus: dispatchStatus,
+            dispatchedAt: get('dispAt') || (prev && prev.dispatchedAt) || '',
+            trackingId: get('track') || (prev && prev.trackingId) || '',
+            isRefunded: prev ? Boolean(prev.isRefunded) : false,
+            refundUtr: prev ? (prev.refundUtr || '') : ''
+          };
+        }).filter(Boolean);
+
+        orders = walkIns.concat(fresh);
+        if (!orders.some(function (o) { return o.id === selectedId; })) selectedId = null;
+        Object.keys(dispatchSel).forEach(function (id) {
+          if (!orders.some(function (o) { return o.id === id; })) delete dispatchSel[id];
+        });
+        saveOrders();
+        renderAll();
+        return orders.length;
+      }
+
       // 7. Google Sheet Sync (Fetch + Resilient JSONP matching Code.gs)
       function fetchJsonp(baseUrl, timeoutMs) {
         return new Promise(function (resolve, reject) {
@@ -1564,25 +1713,35 @@
         });
       }
 
+      var pushChain = Promise.resolve();
       function pushToSheet(o) {
         if (source.type !== 'apps_script' || !source.url || !o.rowNumber) return;
         var c = calcOrder(o);
-        fetch(source.url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            rowNumber: o.rowNumber,
-            paymentStatus: o.paymentStatus,
-            totalPaid: o.paymentStatus === 'PAYMENT DONE' ? c.grand : '',
-            paymentMode: o.paymentMode || 'Cash',
-            transactionId: o.transactionId || '',
-            deliveryType: o.deliveryMode === 'delivery' ? 'Home Delivery' : 'Counter Pickup',
-            paidAt: o.paidAt || '',
-            dispatchStatus: o.dispatchStatus || 'READY TO POST',
-            dispatchedAt: o.dispatchedAt || '',
-            trackingId: o.trackingId || ''
-          })
-        }).catch(function () {});
+        var url = source.url;
+        var body = JSON.stringify({
+          rowNumber: o.rowNumber,
+          paymentStatus: o.paymentStatus,
+          totalPaid: o.paymentStatus === 'PAYMENT DONE' ? c.grand : '',
+          paymentMode: o.paymentMode || 'Cash',
+          transactionId: o.transactionId || '',
+          deliveryType: o.deliveryMode === 'delivery' ? 'Home Delivery' : 'Counter Pickup',
+          paidAt: o.paidAt || '',
+          dispatchStatus: o.dispatchStatus || 'READY TO POST',
+          dispatchedAt: o.dispatchedAt || '',
+          trackingId: o.trackingId || ''
+        });
+        // One request at a time, so the sheet script never adds the same column twice.
+        pushChain = pushChain.then(function () {
+          return fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body })
+            .then(function (r) { return r.text(); })
+            .then(function (txt) {
+              var d = null;
+              try { d = JSON.parse(txt); } catch (e) {}
+              if (!d) throw new Error('unreadable reply');
+              if (d.status === 'error') toast('Google Sheet not updated: ' + (d.message || 'script error'));
+            })
+            .catch(function () { toast('Saved here. Could not confirm the Google Sheet update. Press the refresh button to check.'); });
+        });
       }
 
       // 8. Sample Data
@@ -1594,6 +1753,7 @@
           { rowNumber: 4, values: ['अमित राज', 'विजय कुमार', '9988776655', 'बोरिंग रोड', 'बोरिंग रोड', 'एसके पुरी', 'पटना', '800001', 'Counter Pickup', 1, 0, 0, 0, 0, 0, 1, 'PENDING'] }
         ];
         ingestTable(headers, rows);
+        orders.forEach(function (o) { o.sample = true; });
         orders[0].deliveryPreset = 'old_50'; // ₹350 paid for 7 books -> ₹150 refund due
         orders[0].paidAt = new Date().toLocaleString('en-IN');
         saveOrders();
@@ -1665,7 +1825,7 @@
       function renderRecentPaid() {
         var el = document.getElementById('recentPaidList');
         var paidList = orders.filter(function (o) { return o.paymentStatus === 'PAYMENT DONE'; })
-          .sort(function (a, b) { return String(b.paidAt || '').localeCompare(String(a.paidAt || '')); })
+          .sort(function (a, b) { return (b.paidTs || 0) - (a.paidTs || 0); })
           .slice(0, 12);
         if (!paidList.length) { el.innerHTML = '<div class="empty">No paid orders recorded yet.</div>'; return; }
         el.innerHTML = paidList.map(function (o) {
@@ -2085,14 +2245,19 @@
             } else toast('Tap input & paste UTR.');
           }
           else if (act === 'mark-paid' && ord) {
+            if (calcOrder(ord).qtySum <= 0) { toast('Add at least 1 book before collecting payment.'); return; }
             ord.paymentStatus = 'PAYMENT DONE';
             ord.dispatchStatus = ord.dispatchStatus || 'READY TO POST';
             ord.paidAt = new Date().toLocaleString('en-IN');
+            ord.paidTs = Date.now();
             saveOrders(); pushToSheet(ord); renderAll();
             toast('Marked PAYMENT DONE & Ready to Post!');
           }
           else if (act === 'undo-paid' && ord) {
+            if (ord.dispatchStatus === 'POSTED') { toast('Already POSTED. Undo posting in Dispatch first.'); return; }
             ord.paymentStatus = 'PENDING';
+            ord.paidAt = '';
+            ord.paidTs = 0;
             saveOrders(); pushToSheet(ord); renderAll();
             toast('Reverted to PENDING.');
           }
@@ -2126,6 +2291,7 @@
           }
           else if (act === 'print-po-sheet') {
             var poTargets = getTargetDispatchPrint();
+            if (!poTargets.length) poTargets = orders.filter(function (o) { return lastPostedBatch.indexOf(o.id) !== -1 && o.dispatchStatus === 'POSTED'; });
             if (!poTargets.length) return toast('No paid orders selected.');
             doPrint(buildPoSignSheetHTML(poTargets), null);
           }
@@ -2224,7 +2390,10 @@
             var a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
             a.download = 'vidya_pos_backup_' + new Date().toISOString().slice(0, 10) + '.json';
+            document.body.appendChild(a);
             a.click();
+            document.body.removeChild(a);
+            setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
             toast('Exported JSON backup!');
           }
         });
@@ -2268,6 +2437,7 @@
           o.ps = document.getElementById('editAddrPs').value.trim();
           o.district = document.getElementById('editAddrDistrict').value.trim();
           o.pin = document.getElementById('editAddrPin').value.replace(/\D/g, '').slice(0, 6);
+          o.addrEdited = true;
           saveOrders();
           document.getElementById('editAddrModal').classList.add('hidden');
           renderDispatch();
@@ -2277,7 +2447,8 @@
         document.getElementById('walkInForm').addEventListener('submit', function (ev) {
           ev.preventDefault();
           var name = document.getElementById('walkName').value.trim();
-          var mob = document.getElementById('walkMobile').value.trim();
+          var mobRaw = document.getElementById('walkMobile').value.trim();
+          var mob = cleanMobile(mobRaw) || mobRaw;
           if (!name || !mob) return;
           var books = {};
           BOOKS.forEach(function (b) { books[b.id] = 0; });
@@ -2289,7 +2460,7 @@
             id: 'walk_' + Date.now(), rowNumber: null, name: name, father: document.getElementById('walkFather').value.trim(),
             mobile: mob, address: document.getElementById('walkAddr').value.trim(), po: '', ps: '', district: '', pin: pin,
             books: books, deliveryMode: pin.length === 6 ? 'delivery' : 'pickup', deliveryPreset: null, customDeliveryFee: 200,
-            paymentStatus: 'PENDING', paymentMode: 'Cash', transactionId: '', paidAt: '', dispatchStatus: 'READY TO POST',
+            paymentStatus: 'PENDING', paymentMode: 'Cash', transactionId: '', paidAt: '', paidTs: 0, addrEdited: false, dispatchStatus: 'READY TO POST',
             dispatchedAt: '', trackingId: '', isRefunded: false, refundUtr: ''
           };
           orders.unshift(n);
@@ -2309,8 +2480,10 @@
           r.onload = function (e) {
             var p = parseCSV(e.target.result);
             if (p) { ingestTable(p.headers, p.rows); setSyncStatus('ok', 'Imported ' + orders.length + ' students'); toast('Imported ' + orders.length + ' students!'); }
+            else toast('No student rows found in this file.');
           };
           r.readAsText(f);
+          ev.target.value = '';
         });
 
         document.getElementById('jsonFileInput').addEventListener('change', function (ev) {
@@ -2321,22 +2494,40 @@
             try {
               var d = JSON.parse(e.target.result);
               if (Array.isArray(d.orders)) {
-                orders = d.orders;
-                if (d.customerId) customerId = d.customerId;
-                if (d.sender) sender = d.sender;
+                orders = normalizeOrders(d.orders);
+                if (d.customerId) {
+                  customerId = String(d.customerId);
+                  try { localStorage.setItem(K_CUST_ID, customerId); } catch (e2) {}
+                }
+                if (d.sender && typeof d.sender === 'object') {
+                  sender = {
+                    name: String(d.sender.name || sender.name),
+                    address: String(d.sender.address || sender.address),
+                    mobile: String(d.sender.mobile || sender.mobile)
+                  };
+                  sSet(K_SENDER, sender);
+                  document.getElementById('senderNameInput').value = sender.name;
+                  document.getElementById('senderAddrInput').value = sender.address;
+                  document.getElementById('senderMobileInput').value = sender.mobile;
+                }
+                selectedId = null;
+                dispatchSel = {};
                 saveOrders(); renderAll();
                 toast('Restored backup!');
+              } else {
+                toast('This file is not a Vidya POS backup.');
               }
             } catch (err) { toast('Invalid JSON file.'); }
           };
           r.readAsText(f);
+          ev.target.value = '';
         });
       }
 
       // 12. Boot
       window.addEventListener('DOMContentLoaded', function () {
         document.getElementById('codeGsPre').textContent = CODE_GS;
-        orders = sGet(K_ORDERS, []);
+        orders = normalizeOrders(sGet(K_ORDERS, []));
         source = sGet(K_SOURCE, { type: 'none', url: '' });
         sender = sGet(K_SENDER, sender);
         lastPostedBatch = sGet(K_LAST_BATCH, []);
