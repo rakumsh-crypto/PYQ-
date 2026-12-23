@@ -17,7 +17,7 @@
   <!-- Modern Typography: Space Grotesk, Plus Jakarta Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&family=Roboto:wght@400;500;700;900&family=Noto+Sans+Devanagari:wght@500;700;800&display=swap" rel="stylesheet" />
 
   <style>
     :root {
@@ -672,7 +672,7 @@
           </button>
           <button type="button" class="quick-card" data-action="switch-view" data-view="dispatch">
             <strong>📦 Speed Post Dispatch</strong>
-            <span>Print A4 2×2 labels &amp; 5-col Post Office Sign Sheet.</span>
+            <span>Print Speed Post slips (2 per A4) &amp; 5-col Post Office Sign Sheet.</span>
           </button>
           <button type="button" class="quick-card" data-action="switch-view" data-view="refunds">
             <strong>💸 Delivery &amp; Refunds</strong>
@@ -861,9 +861,9 @@
               <button type="button" class="btn-sm btn-primary" data-action="save-customer-id">Save</button>
             </div>
             <select id="printLayoutSelect" class="input" style="width:auto;min-height:38px;font-weight:700;">
-              <option value="4" selected>4 Slips / A4 (2×2 Grid)</option>
-              <option value="2">2 Slips / A4 (1×2 Stack)</option>
-              <option value="6">6 Slips / A4 (2×3 Grid)</option>
+              <option value="2" selected>2 Slips / A4 (large)</option>
+              <option value="3">3 Slips / A4</option>
+              <option value="4">4 Slips / A4 (small)</option>
             </select>
             <button id="btnPrintLabels" type="button" class="btn-sm btn-green" data-action="print-labels">Print Labels (0)</button>
             <button type="button" class="btn-sm btn-navy" data-action="print-po-sheet">Print PO Sign Sheet</button>
@@ -995,9 +995,9 @@
         <div class="card" style="display:flex;flex-direction:column;gap:10px;">
           <h3 style="font-family:var(--font-display);font-size:15px;">Sender (FROM) Details on Speed Post Labels &amp; Receipts</h3>
           <div class="sync-grid">
-            <input id="senderNameInput" type="text" class="input" placeholder="Vidya Education by Rahul Sir" />
-            <input id="senderAddrInput" type="text" class="input" placeholder="Patna, Bihar" />
-            <input id="senderMobileInput" type="text" class="input mono" placeholder="9835000000" />
+            <input id="senderNameInput" type="text" class="input" placeholder="Vidya Education Group" />
+            <input id="senderAddrInput" type="text" class="input" placeholder="Near Bharat Petroleum, Hasadih Masaurhi Patna Bihar , 804452" />
+            <input id="senderMobileInput" type="text" class="input mono" placeholder="9128161837" />
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;">
             <button type="button" class="btn-sm btn-primary" data-action="save-sender">Save Sender Details</button>
@@ -1157,6 +1157,17 @@
         { id: 'biology', title: 'जीवविज्ञान / Biology', price: 120, keywords: ['जीवविज्ञान', 'biology'] }
       ];
 
+      // Names printed on the packing checklist of the Speed Post slip
+      var SLIP_NAMES = {
+        ncert_history_practice: 'NCERT History अभ्यास प्रश्न',
+        modern_history: 'आधुनिक भारत का इतिहास',
+        geography: 'भारत और बिहार का भूगोल',
+        polity: 'भारतीय राजव्यवस्था',
+        physics: 'भौतिकी (Physics)',
+        chemistry: 'रसायन विज्ञान (Chemistry)',
+        biology: 'जीवविज्ञान (Biology)'
+      };
+
       // 2. Storage Keys
       var K_ORDERS = 've_pos_final_v6';
       var K_SOURCE = 've_pos_final_v6_source';
@@ -1177,7 +1188,8 @@
       var colMap = null;
       var source = { type: 'none', url: '' };
       var customerId = '';
-      var sender = { name: 'Vidya Education by Rahul Sir', address: 'Patna, Bihar', mobile: '9835000000' };
+      var sender = { name: 'Vidya Education Group', address: 'Near Bharat Petroleum, Hasadih Masaurhi Patna Bihar , 804452', mobile: '9128161837' };
+      var DEFAULT_CUSTOMER_ID = '1604260199';
 
       var CODE_GS = [
         'var NEED = ["Payment Status", "Total Paid (₹)", "Payment Mode", "Transaction ID", "Delivery Type", "Paid At", "Dispatch Status", "Dispatched At", "Tracking ID", "Order Note"];',
@@ -1348,7 +1360,7 @@
           if (q > 0) {
             sub += q * b.price;
             qtySum += q;
-            items.push({ id: b.id, title: b.title, price: b.price, qty: q, line: q * b.price });
+            items.push({ id: b.id, title: b.title, slip: SLIP_NAMES[b.id] || b.title, price: b.price, qty: q, line: q * b.price });
           }
         });
 
@@ -2193,44 +2205,100 @@
         return orders.filter(function (o) { return o.paymentStatus === 'PAYMENT DONE' && o.dispatchStatus !== 'POSTED'; });
       }
 
+      // Splits the saved address text back into village, landmark and block.
+      // The sheet import stores them as: "Village, Landmark: ..., Block: ..."
+      function splitAddress(o) {
+        var village = String(o.address || ''), landmark = '', block = '';
+        var bm = village.match(/(?:^|,\s*)Block:\s*(.*)$/i);
+        if (bm) { block = bm[1].trim(); village = village.slice(0, bm.index).trim(); }
+        var lm = village.match(/(?:^|,\s*)Landmark:\s*(.*)$/i);
+        if (lm) { landmark = lm[1].trim(); village = village.slice(0, lm.index).trim(); }
+        return { village: village, landmark: landmark, block: block };
+      }
+
+      // Speed Post slip: TO box with boxed PIN, packing checklist, FROM box, parcel number.
       function buildLabelsHTML(list, perPage) {
-        var cols = perPage === 2 ? 1 : 2;
-        var rows = Math.ceil(perPage / cols);
+        perPage = (perPage === 3 || perPage === 4) ? perPage : 2;
+        var fs = perPage === 2 ? 13.2 : (perPage === 3 ? 10.6 : 8.8);
+        var gap = perPage === 2 ? 5 : 4;
+        var cardH = ((280 - (perPage - 1) * gap) / perPage).toFixed(2);
+
+        var css =
+          '@page{size:A4 portrait;margin:8mm;}' +
+          '.sp-page{width:194mm;height:280mm;margin:0 auto;display:flex;flex-direction:column;gap:' + gap + 'mm;break-after:page;page-break-after:always;}' +
+          '.sp-page:last-child{break-after:auto;page-break-after:auto;}' +
+          '.sp-slip,.sp-slip *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;}' +
+          '.sp-slip{flex:none;height:' + cardH + 'mm;border:1px solid #111;border-radius:.65em;padding:.9em 1.1em .5em;display:flex;flex-direction:column;gap:.5em;font-family:Roboto,"Noto Sans Devanagari","Segoe UI",Arial,sans-serif;font-size:' + fs + 'px;line-height:1.25;color:#111;background:#fff;}' +
+          '.sp-head{display:flex;justify-content:space-between;align-items:flex-start;gap:.8em;border-bottom:1px solid #111;padding-bottom:.5em;}' +
+          '.sp-title{font-weight:900;font-size:1.08em;letter-spacing:.14em;}' +
+          '.sp-sub{font-weight:700;font-size:.78em;margin-top:.2em;}' +
+          '.sp-cid{flex:none;border:1.5px solid #111;border-radius:.35em;padding:.15em .55em .2em;text-align:center;}' +
+          '.sp-cid b{display:block;font-size:.58em;font-weight:900;letter-spacing:.12em;}' +
+          '.sp-cid span{display:block;font-size:1.05em;font-weight:500;letter-spacing:.07em;}' +
+          '.sp-to{border:1px solid #111;border-radius:.6em;padding:.5em .8em .55em;}' +
+          '.sp-pill{display:inline-block;background:#111;color:#fff;font-weight:900;font-size:.62em;letter-spacing:.1em;padding:.22em .75em;border-radius:.35em;}' +
+          '.sp-name{font-size:1.5em;font-weight:900;line-height:1.15;text-transform:uppercase;margin:.12em 0 .06em;overflow-wrap:anywhere;}' +
+          '.sp-line{font-size:.95em;line-height:1.3;overflow-wrap:anywhere;}' +
+          '.sp-line b{font-weight:700;}' +
+          '.sp-pinrow{display:flex;justify-content:space-between;align-items:center;gap:.6em;margin-top:.4em;}' +
+          '.sp-pin{display:flex;align-items:center;gap:.55em;font-weight:900;font-size:.68em;letter-spacing:.08em;}' +
+          '.sp-digits{display:inline-flex;}' +
+          '.sp-digits i{font-style:normal;font-weight:500;font-size:2.05em;letter-spacing:0;width:1.45em;height:1.7em;border:1px solid #111;margin-left:-1px;display:flex;align-items:center;justify-content:center;}' +
+          '.sp-digits i:first-child{margin-left:0;}' +
+          '.sp-ico{font-family:"Segoe UI Symbol","Noto Sans Symbols","Noto Sans Symbols 2","DejaVu Sans",sans-serif;}' +
+          '.sp-tel{font-size:1.05em;font-weight:500;letter-spacing:.04em;white-space:nowrap;}' +
+          '.sp-chk{flex:1 1 auto;border:1px solid #111;border-radius:.45em;overflow:hidden;display:flex;flex-direction:column;}' +
+          '.sp-chk-h{display:flex;justify-content:space-between;background:#e5e7eb;border-bottom:1.5px solid #111;font-weight:900;font-size:.72em;letter-spacing:.06em;padding:.2em .6em;}' +
+          '.sp-items{display:grid;grid-template-columns:1fr 1fr;align-content:start;}' +
+          '.sp-it{display:flex;align-items:flex-start;gap:.4em;padding:.22em .5em;border-bottom:1px dotted #555;font-weight:700;font-size:.82em;}' +
+          '.sp-it:nth-child(odd){border-right:1px dotted #555;}' +
+          '.sp-bx{flex:none;width:.8em;height:.8em;border:1px solid #111;border-radius:.15em;margin-top:.22em;}' +
+          '.sp-t{flex:1;min-width:0;}' +
+          '.sp-q{flex:none;font-weight:900;}' +
+          '.sp-from{border:1px dashed #111;border-radius:.55em;padding:.4em .6em;display:flex;align-items:center;gap:.6em;font-size:.8em;}' +
+          '.sp-tag{flex:none;border:1.3px solid #111;border-radius:.3em;font-weight:900;font-size:.82em;letter-spacing:.1em;padding:.15em .55em;}' +
+          '.sp-foot{display:flex;justify-content:space-between;font-size:.7em;border-top:1px dashed #666;padding-top:.3em;color:#222;}';
+
         var pages = '';
         for (var p = 0; p < list.length; p += perPage) {
-          var slice = list.slice(p, p + perPage);
-          var isLast = p + perPage >= list.length;
-          var cards = slice.map(function (o) {
+          var slips = list.slice(p, p + perPage).map(function (o, k) {
             var c = calcOrder(o);
-            var fullAddr = [o.address, o.po ? 'PO: ' + o.po : '', o.ps ? 'PS: ' + o.ps : '', o.district].filter(Boolean).join(', ');
-            var bRows = c.items.map(function (it, i) {
-              return '<tr><td style="border:1px solid #94a3b8;padding:2px 4px;text-align:center;">' + (i + 1) + '</td><td style="border:1px solid #94a3b8;padding:2px 4px;font-weight:700;">' + esc(it.title) + '</td><td style="border:1px solid #94a3b8;padding:2px 4px;text-align:center;font-weight:800;">' + it.qty + '</td><td style="border:1px solid #94a3b8;padding:2px 4px;text-align:center;">☐</td></tr>';
+            var a = splitAddress(o);
+            var pin = String(o.pin || '').replace(/\D/g, '').slice(0, 6);
+            var digits = '';
+            for (var d = 0; d < 6; d++) digits += '<i>' + esc(pin.charAt(d)) + '</i>';
+            var vill = [a.village, a.landmark].filter(Boolean).join(', ');
+            var poLine = [o.po ? 'PO: ' + o.po : '', o.ps ? 'PS: ' + o.ps : '', a.block ? 'Block: ' + a.block : ''].filter(Boolean).join(', ');
+            var items = c.items.map(function (it) {
+              return '<div class="sp-it"><span class="sp-bx"></span><span class="sp-t">' + esc(it.slip) + '</span><span class="sp-q">×' + it.qty + '</span></div>';
             }).join('');
             return (
-              '<div style="border:1.5px dashed #0f172a;border-radius:6px;padding:7px 9px;display:flex;flex-direction:column;justify-content:space-between;break-inside:avoid;">' +
-                '<div>' +
-                  '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #0f172a;padding-bottom:3px;margin-bottom:4px;font-size:11px;">' +
-                    '<strong>SPEED POST' + (c.parcels > 1 ? ' (2 PARCELS)' : '') + '</strong>' +
-                    (customerId ? '<span style="background:#0f172a;color:#fff;padding:1px 6px;border-radius:3px;font-family:monospace;font-size:10px;">CID: ' + esc(customerId) + '</span>' : '') +
-                  '</div>' +
-                  '<div style="font-size:11.5px;line-height:1.35;margin-bottom:4px;">' +
-                    '<div style="font-size:13px;font-weight:900;">' + esc(o.name) + '</div>' +
-                    '<div>S/o or D/o: <strong>' + esc(o.father || '—') + '</strong></div>' +
-                    '<div>' + esc(fullAddr || '—') + '</div>' +
-                    '<div style="margin-top:2px;font-weight:900;">PIN: ' + esc(o.pin || '______') + ' &nbsp;|&nbsp; MOB: ' + esc(o.mobile || '—') + '</div>' +
-                  '</div>' +
-                  '<table style="width:100%;border-collapse:collapse;font-size:9.5px;"><tbody>' + bRows + '</tbody></table>' +
+              '<div class="sp-slip">' +
+                '<div class="sp-head">' +
+                  '<div><div class="sp-title">INDIA POST · SPEED POST</div>' +
+                  '<div class="sp-sub">Books Parcel · ' + c.qtySum + ' pcs' + (c.parcels > 1 ? ' · ' + c.parcels + ' parcels' : '') + '</div></div>' +
+                  (customerId ? '<div class="sp-cid"><b>CUSTOMER ID</b><span>' + esc(customerId) + '</span></div>' : '') +
                 '</div>' +
-                '<div style="border-top:1px dashed #64748b;padding-top:3px;font-size:9.5px;display:flex;justify-content:space-between;">' +
-                  '<span><strong>FROM:</strong> ' + esc(sender.name) + ', ' + esc(sender.address) + ' (' + esc(sender.mobile) + ')</span>' +
-                  '<strong>' + c.qtySum + ' Bks</strong>' +
+                '<div class="sp-to">' +
+                  '<span class="sp-pill">TO</span>' +
+                  '<div class="sp-name">' + esc(o.name) + '</div>' +
+                  (o.father ? '<div class="sp-line"><b>S/o, D/o:</b> ' + esc(o.father) + '</div>' : '') +
+                  (vill ? '<div class="sp-line">Vill/Town: ' + esc(vill) + '</div>' : '') +
+                  (poLine ? '<div class="sp-line">' + esc(poLine) + '</div>' : '') +
+                  (o.district ? '<div class="sp-line"><b>Dist: ' + esc(o.district) + '</b></div>' : '') +
+                  '<div class="sp-pinrow"><div class="sp-pin">PIN<span class="sp-digits">' + digits + '</span></div>' +
+                  '<div class="sp-tel"><span class="sp-ico">☎</span> <span>' + esc(o.mobile || '') + '</span></div></div>' +
                 '</div>' +
+                '<div class="sp-chk"><div class="sp-chk-h"><span>PACKING CHECKLIST</span><span>TOTAL: ' + c.qtySum + '</span></div>' +
+                  '<div class="sp-items">' + items + '</div></div>' +
+                '<div class="sp-from"><span class="sp-tag">FROM</span><span><b style="font-size:1.05em;">' + esc(sender.name) + '</b> · ' + esc(sender.address) + ' · Mob: <b>' + esc(sender.mobile) + '</b></span></div>' +
+                '<div class="sp-foot"><span><span class="sp-ico">✂</span> <span>Cut along border</span></span><span>Parcel #' + (p + k + 1) + '</span></div>' +
               '</div>'
             );
           }).join('');
-          pages += '<div style="width:194mm;height:281mm;margin:0 auto;display:grid;grid-template-columns:repeat(' + cols + ',1fr);grid-template-rows:repeat(' + rows + ',1fr);gap:4mm;' + (!isLast ? 'page-break-after:always;' : '') + '">' + cards + '</div>';
+          pages += '<div class="sp-page">' + slips + '</div>';
         }
-        return '<style>@page{size:A4 portrait;margin:8mm;}</style>' + pages;
+        return '<style>' + css + '</style>' + pages;
       }
 
       // 5-Column Post Office Sign Sheet with Stamp & Sign box on last page
@@ -2388,7 +2456,7 @@
           else if (act === 'print-labels') {
             var targets = getTargetDispatchPrint();
             if (!targets.length) return toast('No paid orders selected.');
-            var per = parseInt(document.getElementById('printLayoutSelect').value, 10) || 4;
+            var per = parseInt(document.getElementById('printLayoutSelect').value, 10) || 2;
             var ask = targets.filter(function (o) { return o.dispatchStatus !== 'POSTED'; }).map(function (o) { return o.id; });
             doPrint(buildLabelsHTML(targets, per), ask);
           }
@@ -2482,9 +2550,9 @@
           else if (act === 'load-sample') loadSample(true);
           else if (act === 'copy-codegs') copyText(CODE_GS, 'Copied Code.gs!');
           else if (act === 'save-sender') {
-            sender.name = document.getElementById('senderNameInput').value.trim() || 'Vidya Education by Rahul Sir';
-            sender.address = document.getElementById('senderAddrInput').value.trim() || 'Patna, Bihar';
-            sender.mobile = document.getElementById('senderMobileInput').value.trim() || '9835000000';
+            sender.name = document.getElementById('senderNameInput').value.trim() || 'Vidya Education Group';
+            sender.address = document.getElementById('senderAddrInput').value.trim() || 'Near Bharat Petroleum, Hasadih Masaurhi Patna Bihar , 804452';
+            sender.mobile = document.getElementById('senderMobileInput').value.trim() || '9128161837';
             sSet(K_SENDER, sender);
             toast('Saved Sender details!');
           }
@@ -2634,7 +2702,17 @@
         source = sGet(K_SOURCE, { type: 'none', url: '' });
         sender = sGet(K_SENDER, sender);
         lastPostedBatch = sGet(K_LAST_BATCH, []);
-        try { customerId = localStorage.getItem(K_CUST_ID) || ''; } catch (e) {}
+        try {
+          var savedCid = localStorage.getItem(K_CUST_ID);
+          customerId = savedCid === null ? DEFAULT_CUSTOMER_ID : savedCid;
+        } catch (e) { customerId = DEFAULT_CUSTOMER_ID; }
+        // Load the slip fonts now so the first print already uses them.
+        try {
+          ['400', '500', '700', '900'].forEach(function (w) {
+            document.fonts.load(w + ' 14px Roboto', 'Aa 0');
+            document.fonts.load(w + ' 14px "Noto Sans Devanagari"', '\u0905');
+          });
+        } catch (e) {}
 
         document.getElementById('senderNameInput').value = sender.name;
         document.getElementById('senderAddrInput').value = sender.address;
